@@ -462,7 +462,8 @@ details.yeslist[open] summary::after{transform:rotate(45deg)}
 <script id="pop-data">
 /*DATA-START*/
 window.POP_DATA = {
-  "version": 1,
+  "version": 2,
+  "perGame": {"alcool":17,"drogue":17,"sexe":25,"moralite":22,"hygiene":14,"adulte":18},
   "categories": [
     {"id":"alcool","label":"Alcool","emoji":"🍷"},
     {"id":"drogue","label":"Drogue","emoji":"🌿"},
@@ -486,6 +487,42 @@ window.POP_DATA = {
     {"id":"h1","cat":"hygiene","q":"Avez-vous déjà fait pipi dans la rue ?","gate":null,"quip":"Paris, cette grande pissotière à ciel ouvert."},
     {"id":"h2","cat":"hygiene","q":"Avez-vous déjà retourné un sous-vêtement pour le porter un jour de plus ?","gate":null,"quip":"Le recto-verso, mais pour la lingerie."},
     {"id":"h3","cat":"hygiene","q":"Avez-vous déjà mangé un truc tombé par terre dans la rue ?","gate":null,"quip":"La règle des 5 secondes, version bitume."},
+
+    {"id":"a18","cat":"alcool","q":"Avez-vous déjà bu du vin directement au goulot ?","gate":null,"quip":"Le verre, c'est pour les amateurs."},
+    {"id":"d18","cat":"drogue","q":"Avez-vous déjà mangé des bonbons au CBD ?","gate":null,"quip":"Légal, détendu, et un peu déçu."},
+    {"id":"s26","cat":"sexe","q":"Avez-vous déjà embrassé quelqu'un dont vous ne connaissiez pas le prénom ?","gate":null,"quip":"Pas besoin de prénom pour une pelle."},
+    {"id":"m24","cat":"moralite","q":"Avez-vous déjà fait semblant de ne pas voir quelqu'un dans la rue pour l'éviter ?","gate":null,"quip":"Soudain passionné par la vitrine de la pharmacie."},
+    {"id":"h15","cat":"hygiene","q":"Avez-vous déjà senti un vêtement pour savoir s'il était encore mettable ?","gate":null,"quip":"Le test olfactif, norme ISO de la flemme."},
+    {"id":"v19","cat":"adulte","q":"Avez-vous déjà acheté en ligne, bourré, un truc regretté le lendemain ?","gate":null,"quip":"Une machine à raclette pour 12. Tu vis seul."},
+    {"id":"a19","cat":"alcool","q":"Avez-vous déjà mis des glaçons dans un verre de vin rouge ?","gate":null,"quip":"Un sommelier a ressenti une perturbation dans la Force."},
+    {"id":"d19","cat":"drogue","q":"Avez-vous déjà fumé une chicha ?","gate":null,"quip":"Menthe glaciale et discussions profondes à 2h."},
+    {"id":"s27","cat":"sexe","q":"Avez-vous déjà embrassé plus de trois personnes dans la même soirée ?","gate":null,"quip":"Tournée générale, version bouche."},
+    {"id":"m25","cat":"moralite","q":"Avez-vous déjà menti sur votre âge ?","gate":null,"quip":"29 ans, pour la troisième année consécutive."},
+    {"id":"h16","cat":"hygiene","q":"Avez-vous déjà porté le même jean plus d'un mois sans le laver ?","gate":null,"quip":"Il tient debout tout seul, maintenant."},
+    {"id":"v20","cat":"adulte","q":"Avez-vous déjà reçu une relance d'huissier pour une facture impayée ?","gate":null,"quip":"Le recommandé, ton ennemi juré."},
+    {"id":"a20","cat":"alcool","q":"Avez-vous déjà transformé un « petit verre vite fait » en soirée jusqu'à 2h ?","gate":null,"quip":"« Juste un, je bosse demain. » Célèbres derniers mots."},
+    {"id":"d20","cat":"drogue","q":"Avez-vous déjà enchaîné trois Red Bull pour tenir une nuit blanche ?","gate":null,"quip":"Ton cœur a fait un solo de batterie."},
+    {"id":"s28","cat":"sexe","q":"Avez-vous déjà fait un rêve érotique sur un collègue ?","gate":null,"quip":"La réunion de 9h a été un peu gênante."},
+    {"id":"m26","cat":"moralite","q":"Avez-vous déjà laissé un faux avis sur Google ou TripAdvisor ?","gate":null,"quip":"« Cinq étoiles, service impeccable. » Signé : le patron."},
+    {"id":"h17","cat":"hygiene","q":"Avez-vous déjà mangé un yaourt périmé depuis plus d'une semaine ?","gate":null,"quip":"La date, c'est une suggestion."},
+    {"id":"v21","cat":"adulte","q":"Avez-vous déjà fait semblant d'avoir lu un livre dont tout le monde parle ?","gate":null,"quip":"Tu as lu le résumé Wikipédia. Deux fois."},
+    {"id":"a21","cat":"alcool","q":"Avez-vous déjà eu la gueule de bois pendant un repas de famille ?","gate":null,"quip":"Le gigot de mamie n'a jamais eu aussi peu d'attrait."},
+    {"id":"d21","cat":"drogue","q":"Avez-vous déjà fumé une cigarette en cachette de vos parents ?","gate":null,"quip":"Chewing-gum, parfum, mains lavées : l'alibi parfait."},
+    {"id":"s29","cat":"sexe","q":"Avez-vous déjà envoyé un sexto ?","gate":null,"quip":"Orthographe approximative, intentions très claires."},
+    {"id":"m27","cat":"moralite","q":"Avez-vous déjà lu les messages de quelqu'un par-dessus son épaule ?","gate":null,"quip":"La vue périphérique, ton super-pouvoir."},
+    {"id":"h18","cat":"hygiene","q":"Avez-vous déjà gratté la moisissure d'un aliment pour manger le reste ?","gate":null,"quip":"Pénicilline offerte, sans supplément."},
+    {"id":"v22","cat":"adulte","q":"Avez-vous déjà payé un an de salle de sport sans presque jamais y aller ?","gate":null,"quip":"390 € pour un badge et un T-shirt."},
+    {"id":"a22","cat":"alcool","q":"Avez-vous déjà fait passer une gueule de bois pour une migraine au boulot ?","gate":null,"quip":"Migraine ophtalmique, version Spritz."},
+    {"id":"d22","cat":"drogue","q":"Avez-vous déjà pris un médicament qui n'était pas prescrit pour vous ?","gate":null,"quip":"« Il est à ma sœur, mais ça marche pareil. »"},
+    {"id":"s30","cat":"sexe","q":"Avez-vous déjà acheté un sextoy ?","gate":null,"quip":"Livré en colis discret. Le gardien sait quand même."},
+    {"id":"m28","cat":"moralite","q":"Avez-vous déjà annulé une soirée au dernier moment avec une fausse excuse ?","gate":null,"quip":"Le « petit coup de fatigue » devant Netflix."},
+    {"id":"h19","cat":"hygiene","q":"Avez-vous déjà passé plus d'une journée sans vous brosser les dents ?","gate":null,"quip":"Ton haleine a parlé avant toi."},
+    {"id":"v23","cat":"adulte","q":"Avez-vous déjà gonflé votre salaire pour impressionner en soirée ?","gate":null,"quip":"Tu as arrondi. Vers le haut. Beaucoup."},
+    {"id":"s31","cat":"sexe","q":"Avez-vous déjà utilisé un sextoy à deux ?","gate":"s30","quip":"Les piles. Toujours prévoir les piles."},
+    {"id":"m29","cat":"moralite","q":"Avez-vous déjà gardé la monnaie rendue en trop par erreur ?","gate":null,"quip":"Le karma prend note."},
+    {"id":"h20","cat":"hygiene","q":"Avez-vous déjà fait pipi sous la douche ?","gate":null,"quip":"Écolo, qu'ils disaient."},
+    {"id":"v24","cat":"adulte","q":"Avez-vous déjà appelé vos parents à l'aide pour une démarche administrative après 25 ans ?","gate":null,"quip":"« Maman, c'est quoi un avis d'imposition ? »"},
+    {"id":"s32","cat":"sexe","q":"Avez-vous déjà fait l'amour dans une voiture ?","gate":null,"quip":"Buée sur les vitres, crampe au mollet."},
 
     {"id":"m1","cat":"moralite","q":"Avez-vous déjà fraudé dans le métro ?","gate":null,"quip":"Le saut de portillon, sport national."},
     {"id":"m3","cat":"moralite","q":"Avez-vous déjà inventé un « problème de connexion » pour couper une visio ?","gate":null,"quip":"« Tu m'entends ? Allô ? » Oscar du meilleur rôle."},
@@ -547,6 +584,50 @@ window.POP_DATA = {
     {"id":"m10","cat":"moralite","q":"Avez-vous déjà gonflé une note de frais ?","gate":null,"quip":"Ce kebab était « un déjeuner client »."},
     {"id":"m12","cat":"moralite","q":"Avez-vous déjà fouillé le téléphone de votre partenaire ?","gate":null,"quip":"Agent secret amateur, Face ID contourné."},
     {"id":"m13","cat":"moralite","q":"Avez-vous déjà stalké un ex avec un faux compte ?","gate":null,"quip":"@jardinage_passion_75 a vu ta story."},
+
+    {"id":"a23","cat":"alcool","q":"Avez-vous déjà dansé sur une table ou un comptoir ?","gate":null,"quip":"Coyote Ugly, édition rue de Lappe."},
+    {"id":"d23","cat":"drogue","q":"Avez-vous déjà roulé un joint pour quelqu'un d'autre ?","gate":"d4","quip":"Artisan d'art, spécialité feuille longue."},
+    {"id":"s33","cat":"sexe","q":"Avez-vous déjà recouché avec un ex après la rupture ?","gate":null,"quip":"Le « dernier pour la route ». Puis l'autre."},
+    {"id":"m30","cat":"moralite","q":"Avez-vous déjà squatté le Wi-Fi ou le compte Canal+ d'un voisin sans lui dire ?","gate":null,"quip":"La box s'appelle « Livebox-4F2A ». Merci Gérard."},
+    {"id":"h21","cat":"hygiene","q":"Avez-vous déjà retrouvé des miettes dans votre lit une semaine après y avoir mangé ?","gate":null,"quip":"Ton lit est aussi un garde-manger."},
+    {"id":"v25","cat":"adulte","q":"Avez-vous déjà tenu plus d'une semaine aux pâtes au beurre pour finir le mois ?","gate":null,"quip":"Coquillettes premier prix, gastronomie du 25 au 31."},
+    {"id":"a24","cat":"alcool","q":"Avez-vous déjà dormi dans une baignoire après une soirée ?","gate":null,"quip":"Le lit était à trois mètres. Trop loin."},
+    {"id":"d24","cat":"drogue","q":"Avez-vous déjà englouti un paquet entier de gâteaux après avoir fumé ?","gate":"d4","quip":"Pépito, pizza froide et Nutella en six minutes."},
+    {"id":"s34","cat":"sexe","q":"Avez-vous déjà recouché avec un ex alors que l'un de vous était en couple ?","gate":"s33","quip":"Les vieilles habitudes ont la vie dure."},
+    {"id":"m31","cat":"moralite","q":"Avez-vous déjà menti sur votre CV ?","gate":null,"quip":"« Anglais courant » : Brian is in the kitchen."},
+    {"id":"h22","cat":"hygiene","q":"Avez-vous déjà caché de la vaisselle sale dans un placard avant l'arrivée d'invités ?","gate":null,"quip":"La cuisine était nickel. Le placard, moins."},
+    {"id":"v26","cat":"adulte","q":"Avez-vous déjà pleuré dans les toilettes du bureau ?","gate":null,"quip":"La cabine du fond a tout entendu."},
+    {"id":"a25","cat":"alcool","q":"Avez-vous déjà appelé votre mère en étant bourré ?","gate":null,"quip":"« T'as une drôle de voix, chéri. » Elle sait."},
+    {"id":"d25","cat":"drogue","q":"Avez-vous déjà fait pousser du cannabis ?","gate":null,"quip":"Ta plante « décorative » du balcon. Bien sûr."},
+    {"id":"s35","cat":"sexe","q":"Avez-vous déjà couché avec quelqu'un rencontré en vacances ?","gate":null,"quip":"Ce qui se passe à Ibiza reste dans ta galerie photo."},
+    {"id":"m32","cat":"moralite","q":"Avez-vous déjà rayé une voiture garée sans laisser de mot ?","gate":null,"quip":"Un petit crissement, puis un grand silence."},
+    {"id":"h23","cat":"hygiene","q":"Avez-vous déjà rendu un Airbnb dans un état honteux ?","gate":null,"quip":"Airbnb a ajouté une ligne à ses conditions générales."},
+    {"id":"v27","cat":"adulte","q":"Avez-vous déjà oublié l'anniversaire de votre partenaire ?","gate":null,"quip":"« Bien sûr que je savais ! » Le calendrier dit non."},
+    {"id":"a26","cat":"alcool","q":"Avez-vous déjà perdu une chaussure en soirée ?","gate":null,"quip":"Cendrillon, version 5h du mat'."},
+    {"id":"d26","cat":"drogue","q":"Avez-vous déjà acheté de la drogue à un inconnu dans la rue ?","gate":null,"quip":"Il t'a fait un prix. Tu n'as pas posé de questions."},
+    {"id":"s36","cat":"sexe","q":"Avez-vous déjà fait l'amour à la plage ?","gate":null,"quip":"Le sable. Partout. Pendant une semaine."},
+    {"id":"m33","cat":"moralite","q":"Avez-vous déjà laissé quelqu'un se faire accuser à votre place ?","gate":null,"quip":"Le stagiaire porte encore le chapeau."},
+    {"id":"h24","cat":"hygiene","q":"Avez-vous déjà dormi tout habillé, chaussures aux pieds ?","gate":null,"quip":"Prêt à repartir. Au cas où."},
+    {"id":"v28","cat":"adulte","q":"Avez-vous déjà acheté un cadeau de dernière minute dans une station-service ?","gate":null,"quip":"Un porte-clés et un Kinder Bueno. Romantique."},
+    {"id":"a27","cat":"alcool","q":"Avez-vous déjà fait un concours de shots ?","gate":null,"quip":"Personne n'a gagné. Surtout pas ton foie."},
+    {"id":"d27","cat":"drogue","q":"Avez-vous déjà pris du poppers ?","gate":null,"quip":"Dix secondes de gloire, deux minutes de migraine."},
+    {"id":"s37","cat":"sexe","q":"Avez-vous déjà conclu un plan via une réponse à une story Instagram ?","gate":null,"quip":"Un 🔥 en réponse, et l'histoire est écrite."},
+    {"id":"m34","cat":"moralite","q":"Avez-vous déjà critiqué un pote dans un groupe WhatsApp… où il était ?","gate":null,"quip":"Message supprimé. Mais il l'avait déjà lu."},
+    {"id":"v29","cat":"adulte","q":"Avez-vous déjà passé un entretien juste pour négocier une augmentation ailleurs ?","gate":null,"quip":"La contre-offre, l'art du bluff en entreprise."},
+    {"id":"a28","cat":"alcool","q":"Avez-vous déjà perdu un concours de shots de façon spectaculaire ?","gate":"a27","quip":"Éliminé au 4e. Et tout le reste avec."},
+    {"id":"d28","cat":"drogue","q":"Avez-vous déjà fait une rave party illégale ?","gate":null,"quip":"Un champ, un sound system, zéro réseau."},
+    {"id":"s38","cat":"sexe","q":"Avez-vous déjà couché avec un voisin ?","gate":null,"quip":"Zéro transport, beaucoup d'escaliers."},
+    {"id":"m35","cat":"moralite","q":"Avez-vous déjà ghosté quelqu'un après plusieurs dates ?","gate":null,"quip":"Tu es devenu Casper du jour au lendemain."},
+    {"id":"v30","cat":"adulte","q":"Avez-vous déjà raté un avion ?","gate":null,"quip":"Duty free, oui. Embarquement, non."},
+    {"id":"a29","cat":"alcool","q":"Avez-vous déjà continué la soirée dans la rue après la fermeture du bar ?","gate":null,"quip":"Les bancs publics, ces afters à ciel ouvert."},
+    {"id":"s39","cat":"sexe","q":"Avez-vous déjà couché avec un pote de longue date ?","gate":null,"quip":"« On reste amis, hein ? » Ah."},
+    {"id":"m36","cat":"moralite","q":"Avez-vous déjà triché à un examen ?","gate":null,"quip":"Antisèche dans la trousse, sueur dans le dos."},
+    {"id":"s40","cat":"sexe","q":"Avez-vous déjà couché avec le meilleur ami ou la meilleure amie de votre ex ?","gate":null,"quip":"Le crossover que personne n'avait demandé."},
+    {"id":"m37","cat":"moralite","q":"Avez-vous déjà revendu des places de concert bien plus cher que leur prix ?","gate":null,"quip":"Scalper du dimanche, rentier du lundi."},
+    {"id":"s41","cat":"sexe","q":"Avez-vous déjà été surpris en plein acte ?","gate":null,"quip":"Ton coloc n'a plus jamais toqué pareil."},
+    {"id":"m38","cat":"moralite","q":"Avez-vous déjà trafiqué des documents pour un dossier de location ?","gate":null,"quip":"Fiches de paie retouchées, niveau expert."},
+    {"id":"s42","cat":"sexe","q":"Avez-vous déjà été surpris en plein acte par vos parents ?","gate":"s41","quip":"Le repas de Noël suivant a été très calme."},
+    {"id":"s43","cat":"sexe","q":"Avez-vous déjà fait l'amour au bureau ?","gate":null,"quip":"La salle de réunion « Mont-Blanc » porte bien son nom."},
 
     {"id":"h7","cat":"hygiene","q":"Avez-vous déjà mangé un reste d'Uber Eats qui avait passé la nuit hors du frigo ?","gate":null,"quip":"Ton estomac a un permis de port d'arme."},
     {"id":"h8","cat":"hygiene","q":"Avez-vous déjà passé un week-end entier sans vous laver ?","gate":null,"quip":"Mode hibernation, odeur incluse."},
@@ -614,7 +695,43 @@ window.POP_DATA = {
     {"id":"m20","cat":"moralite","q":"Avez-vous déjà trompé votre partenaire ?","gate":null,"quip":"Aïe. On ne dira rien. Peut-être."},
     {"id":"m21","cat":"moralite","q":"Avez-vous déjà trompé avec quelqu'un de votre bande de potes ?","gate":"m20","quip":"Les brunchs du dimanche ont un sous-texte."},
     {"id":"m22","cat":"moralite","q":"Avez-vous déjà trompé sans jamais vous faire griller ?","gate":"m20","quip":"Ni vu ni connu. Jusqu'à ce soir."},
-    {"id":"m23","cat":"moralite","q":"Avez-vous déjà fait une garde à vue ?","gate":null,"quip":"Tu connais le goût du sandwich au commissariat."}
+    {"id":"m23","cat":"moralite","q":"Avez-vous déjà fait une garde à vue ?","gate":null,"quip":"Tu connais le goût du sandwich au commissariat."},
+
+    {"id":"a30","cat":"alcool","q":"Avez-vous déjà acheté une bouteille à l'épicerie de nuit à 5h du matin ?","gate":null,"quip":"L'épicier te tutoie. Il connaît tes goûts."},
+    {"id":"d29","cat":"drogue","q":"Avez-vous déjà pris du LSD ?","gate":"d9","quip":"Les murs respiraient. Toi, un peu moins."},
+    {"id":"s44","cat":"sexe","q":"Avez-vous déjà eu une relation avec votre supérieur hiérarchique ?","gate":null,"quip":"Ton entretien annuel a été… détaillé."},
+    {"id":"m39","cat":"moralite","q":"Avez-vous déjà travaillé ou fait travailler quelqu'un au black ?","gate":null,"quip":"« Pas de facture, pas de souci. »"},
+    {"id":"h25","cat":"hygiene","q":"Avez-vous déjà fait vos besoins dans la nature en pleine ville ?","gate":null,"quip":"Le bois de Vincennes garde ce secret."},
+    {"id":"v31","cat":"adulte","q":"Avez-vous déjà dormi au bureau ?","gate":null,"quip":"Le canapé de la salle de pause connaît ton ronflement."},
+    {"id":"a31","cat":"alcool","q":"Vous êtes-vous déjà fait refouler d'une boîte parce que trop bourré ?","gate":null,"quip":"Le physio a fait son métier. Toi, moins."},
+    {"id":"d30","cat":"drogue","q":"Avez-vous déjà pris une drogue sans savoir exactement ce que c'était ?","gate":null,"quip":"« C'est quoi ? » « T'inquiète. » On s'inquiète."},
+    {"id":"s45","cat":"sexe","q":"Avez-vous déjà testé le BDSM ?","gate":null,"quip":"50 nuances de Grey, version IKEA."},
+    {"id":"m40","cat":"moralite","q":"Avez-vous déjà fait du chantage à quelqu'un ?","gate":null,"quip":"Tu as des captures d'écran et aucune peur."},
+    {"id":"h26","cat":"hygiene","q":"Avez-vous déjà vu une souris dans votre cuisine… et continué à cuisiner ?","gate":null,"quip":"Elle est passée goûter. Tu l'as laissée faire ?"},
+    {"id":"v32","cat":"adulte","q":"Avez-vous déjà eu plus d'un mois de retard de loyer ?","gate":null,"quip":"Ton proprio connaît ton prénom par cœur."},
+    {"id":"a32","cat":"alcool","q":"Avez-vous déjà vomi sur quelqu'un ?","gate":"a2","quip":"Le pull en cachemire de ton date n'a pas survécu."},
+    {"id":"d31","cat":"drogue","q":"Avez-vous déjà tenu plus de 24 heures de fête sans dormir ?","gate":null,"quip":"Le soleil s'est levé deux fois. Toi, jamais couché."},
+    {"id":"s46","cat":"sexe","q":"Avez-vous déjà été attaché au lit ?","gate":"s45","quip":"Le nœud de marin, enfin utile."},
+    {"id":"m41","cat":"moralite","q":"Avez-vous déjà eu une liaison cachée pendant plus de six mois ?","gate":"m20","quip":"Une double vie digne d'une série Netflix."},
+    {"id":"h27","cat":"hygiene","q":"Avez-vous déjà mangé quelque chose récupéré dans une poubelle ?","gate":null,"quip":"Dumpster diving ou désespoir ? Les deux."},
+    {"id":"v33","cat":"adulte","q":"Avez-vous déjà quitté une coloc en laissant des factures impayées ?","gate":null,"quip":"Ton ex-coloc t'a encore en rappel Lydia."},
+    {"id":"a33","cat":"alcool","q":"Vous êtes-vous déjà saoulé tout seul chez vous ?","gate":null,"quip":"Soirée à un, ambiance à quatre."},
+    {"id":"d32","cat":"drogue","q":"Avez-vous déjà fait un malaise après avoir mélangé alcool et drogue ?","gate":null,"quip":"Le mélange des genres, version urgences."},
+    {"id":"s47","cat":"sexe","q":"Avez-vous déjà échangé de partenaire avec un autre couple ?","gate":null,"quip":"Le Monopoly, mais avec des humains."},
+    {"id":"m42","cat":"moralite","q":"Avez-vous déjà avoué une tromperie ?","gate":"m20","quip":"Courageux. Ou tu t'étais déjà fait griller."},
+    {"id":"h28","cat":"hygiene","q":"Avez-vous déjà laissé des toilettes dans un état honteux sans rien dire ?","gate":null,"quip":"Tu es sorti en sifflotant. Le suivant, non."},
+    {"id":"v34","cat":"adulte","q":"Avez-vous déjà fait une crise de la trentaine (tatouage, démission, moto…) ?","gate":null,"quip":"Un tatouage tribal à 34 ans. Courageux."},
+    {"id":"a34","cat":"alcool","q":"Vous êtes-vous déjà réveillé sans savoir où vous étiez ?","gate":"a4","quip":"Plafond inconnu, chat inconnu, appart inconnu."},
+    {"id":"d33","cat":"drogue","q":"Avez-vous déjà dépanné un pote en drogue ?","gate":null,"quip":"Pas dealer, juste « arrangeant »."},
+    {"id":"s48","cat":"sexe","q":"Avez-vous déjà couché avec quelqu'un pour obtenir quelque chose ?","gate":null,"quip":"Promo, appart ou pass VIP ? On ne juge pas."},
+    {"id":"m43","cat":"moralite","q":"Avez-vous déjà conduit sans permis ?","gate":null,"quip":"Le permis à points ? Toi, tu préfères zéro."},
+    {"id":"v35","cat":"adulte","q":"Avez-vous déjà été convoqué par les RH ?","gate":null,"quip":"« Tu as deux minutes ? » Non. Jamais."},
+    {"id":"d34","cat":"drogue","q":"Avez-vous déjà pris de la drogue à un mariage ?","gate":null,"quip":"Le slow des mariés a duré trois heures pour toi."},
+    {"id":"s49","cat":"sexe","q":"Avez-vous déjà eu plus de 50 partenaires ?","gate":"s17","quip":"Ton tableur a désormais un onglet par année."},
+    {"id":"m44","cat":"moralite","q":"Avez-vous déjà pris le volant après avoir trop bu ?","gate":null,"quip":"Pas drôle, celle-là. On espère que c'est loin."},
+    {"id":"v36","cat":"adulte","q":"Avez-vous déjà été viré ?","gate":null,"quip":"Le carton avec la plante verte, la scène culte."},
+    {"id":"s50","cat":"sexe","q":"Avez-vous déjà fait l'amour dans un avion ?","gate":null,"quip":"Membre du Mile High Club, place 23C."},
+    {"id":"m45","cat":"moralite","q":"Avez-vous déjà gardé un objet trouvé de valeur sans chercher son propriétaire ?","gate":null,"quip":"« Trouvé, c'est gardé. » Pas dans le Code civil."}
   ],
   "tiers": [
     {"min":90,"title":"Eau de source certifiée","text":"Plus pur qu'une Cristaline sortie du frigo. Tu es la personne qu'on appelle pour garder les clés et les secrets."},
@@ -853,52 +970,134 @@ window.POP_DATA = {
     const tiers = (Array.isArray(raw.tiers) ? raw.tiers : []).filter((t) => t && typeof t.min === 'number').slice().sort((a, b) => b.min - a.min);
     const archetypes = (Array.isArray(raw.archetypes) ? raw.archetypes : []).filter((a) => a && a.rule && a.name);
     const badges = (Array.isArray(raw.badges) ? raw.badges : []).filter((b) => b && b.rule && b.name);
-    return { version: Number(raw.version) | 0, cats, catIdx, qs, qIdx, n, gateIdx, depth, byCat, tiers, archetypes, badges };
+    // Nombre de questions tirées par catégorie à chaque partie (par défaut : la moitié du pool).
+    const pg = raw.perGame && typeof raw.perGame === 'object' ? raw.perGame : {};
+    const perGame = cats.map((c, ci) => clamp(Number.isInteger(pg[c.id]) ? pg[c.id] : Math.ceil(byCat[ci].length / 2), 0, byCat[ci].length));
+    const gameN = perGame.reduce((a, b) => a + b, 0);
+    return { version: Number(raw.version) | 0, cats, catIdx, qs, qIdx, n, gateIdx, depth, byCat, tiers, archetypes, badges, perGame, gameN };
+  })();
+
+  /* ------------------------------------------------------------------ *
+   * Game : tirage aléatoire (mais reproductible) des questions d'une partie
+   * Une partie = une graine 32 bits. Même graine → mêmes questions, même ordre.
+   * Les liens de partage et le live transmettent la graine, pas la liste.
+   * ⚠️ Toute modif de cet algo ou du pool impose d'incrémenter la version.
+   * ------------------------------------------------------------------ */
+  const PoolE = D ? makeEngine(D) : null;
+  function mulberry32(a) {
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function newSeed() {
+    try { return crypto.getRandomValues(new Uint32Array(1))[0]; } catch (e) { return (Math.random() * 4294967296) >>> 0; }
+  }
+  const Game = (function () {
+    const cache = new Map();
+    function build(seed) {
+      const rnd = mulberry32(seed);
+      const shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; };
+      // 1. Sélection : quota fixe par catégorie ; une sous-question n'entre que si sa porte est tirée.
+      const sel = new Uint8Array(D.n);
+      D.byCat.forEach((list, ci) => {
+        const pool = shuffle(list.slice());
+        let left = D.perGame[ci], added = true;
+        while (left > 0 && added) {
+          added = false;
+          for (const i of pool) {
+            if (left <= 0) break;
+            if (sel[i] || (D.gateIdx[i] >= 0 && !sel[D.gateIdx[i]])) continue;
+            sel[i] = 1; left--; added = true;
+          }
+        }
+      });
+      // 2. Familles : une question racine suivie de ses sous-questions tirées (ordre du fichier).
+      const root = (i) => { let r = i, guard = 0; while (D.gateIdx[r] >= 0 && guard++ < 50) r = D.gateIdx[r]; return r; };
+      const fam = new Map();
+      for (let i = 0; i < D.n; i++) if (sel[i]) { const r = root(i); if (!fam.has(r)) fam.set(r, []); fam.get(r).push(i); }
+      // 3. Ordre : aléatoire, avec une légère montée en intensité (le fichier va du plus soft au plus hard).
+      const units = [...fam.entries()].map(([r, list]) => ({ c: D.qs[r].c, list, k: r / D.n + rnd() * 0.6 }));
+      units.sort((a, b) => a.k - b.k);
+      // 4. On évite deux familles d'affilée de la même catégorie.
+      for (let i = 1; i < units.length; i++) {
+        if (units[i].c !== units[i - 1].c) continue;
+        const j = units.findIndex((u, k) => k > i && u.c !== units[i].c);
+        if (j > 0) units.splice(i, 0, units.splice(j, 1)[0]);
+      }
+      const order = [].concat(...units.map((u) => u.list));
+      const pos = new Map(order.map((pi, k) => [pi, k]));
+      const qs = order.map((pi) => D.qs[pi]);
+      const gateIdx = order.map((pi) => (D.gateIdx[pi] >= 0 ? pos.get(D.gateIdx[pi]) : -1));
+      const depth = order.map((pi) => D.depth[pi]);
+      const asked = new Uint8Array(D.n); order.forEach((pi) => { asked[pi] = 1; });
+      const G = { seed, order, qs, n: order.length, gateIdx, depth, asked };
+      G.E = makeEngine(G);
+      /** Réponses de la partie (ordre de jeu) → bits dans l'espace du pool complet. */
+      G.toPool = (bits) => { const out = new Uint8Array(D.n); order.forEach((pi, k) => { out[pi] = bits[k] ? 1 : 0; }); return out; };
+      return G;
+    }
+    return {
+      get(seed) {
+        seed = seed >>> 0;
+        if (!cache.has(seed)) { if (cache.size > 64) cache.clear(); cache.set(seed, build(seed)); }
+        return cache.get(seed);
+      },
+      fresh() { return Game.get(newSeed()); },
+      isSeed: (v) => Number.isInteger(v) && v >= 0 && v <= 0xffffffff
+    };
   })();
 
   /* ------------------------------------------------------------------ *
    * Engine : portes (gates), questions éligibles, progression
    * Réponses = tableau de longueur n : 1 = OUI, 0 = NON, -1 = pas (encore) répondu
    * ------------------------------------------------------------------ */
-  const Engine = {
-    blank() { return new Int8Array(D.n).fill(-1); },
+  function makeEngine(X) { const E = {
+    blank() { return new Int8Array(X.n).fill(-1); },
     /** Une question est posée si toute sa chaîne de parents a reçu OUI. */
     eligible(i, ans) {
-      let g = D.gateIdx[i], guard = 0;
-      while (g >= 0 && guard++ < 50) { if (ans[g] !== 1) return false; g = D.gateIdx[g]; }
+      let g = X.gateIdx[i], guard = 0;
+      while (g >= 0 && guard++ < 50) { if (ans[g] !== 1) return false; g = X.gateIdx[g]; }
       return true;
     },
     /** Peut-elle encore être posée ? (parents à OUI ou pas encore répondus) */
     possible(i, ans) {
-      let g = D.gateIdx[i], guard = 0;
-      while (g >= 0 && guard++ < 50) { if (ans[g] === 0) return false; g = D.gateIdx[g]; }
+      let g = X.gateIdx[i], guard = 0;
+      while (g >= 0 && guard++ < 50) { if (ans[g] === 0) return false; g = X.gateIdx[g]; }
       return true;
     },
     /** Le parent le plus haut auquel on n'a pas dit OUI (pour « tu as dit non à … »). */
     blocker(i, ans) {
-      let g = D.gateIdx[i], found = -1, guard = 0;
-      while (g >= 0 && guard++ < 50) { if (ans[g] !== 1) found = g; g = D.gateIdx[g]; }
+      let g = X.gateIdx[i], found = -1, guard = 0;
+      while (g >= 0 && guard++ < 50) { if (ans[g] !== 1) found = g; g = X.gateIdx[g]; }
       return found;
     },
-    next(from, ans) { for (let i = Math.max(0, from); i < D.n; i++) if (Engine.eligible(i, ans)) return i; return -1; },
-    remaining(from, ans) { let c = 0; for (let i = Math.max(0, from); i < D.n; i++) if (ans[i] === -1 && Engine.possible(i, ans)) c++; return c; },
+    next(from, ans) { for (let i = Math.max(0, from); i < X.n; i++) if (E.eligible(i, ans)) return i; return -1; },
+    remaining(from, ans) { let c = 0; for (let i = Math.max(0, from); i < X.n; i++) if (ans[i] === -1 && E.possible(i, ans)) c++; return c; },
     /** Normalise : non-répondu → 0, et un OUI dont la porte est fermée → 0. */
     finalize(ans) {
-      const out = new Uint8Array(D.n);
-      for (let i = 0; i < D.n; i++) out[i] = ans[i] === 1 && Engine.eligible(i, out) ? 1 : 0;
+      const out = new Uint8Array(X.n);
+      for (let i = 0; i < X.n; i++) out[i] = ans[i] === 1 && E.eligible(i, out) ? 1 : 0;
       return out;
     }
-  };
+  }; return E; }
 
   /* ------------------------------------------------------------------ *
    * Score : pureté, impureté par catégorie, palier, archétype, badges
    * ------------------------------------------------------------------ */
   const Score = {
-    fromBits(name, bits) {
-      let yes = 0;
-      for (let i = 0; i < D.n; i++) yes += bits[i] ? 1 : 0;
-      const catImp = D.byCat.map((list) => (list.length ? (100 * list.reduce((a, i) => a + (bits[i] ? 1 : 0), 0)) / list.length : 0));
-      return { name, kind: 'full', bits, yes, purity: (100 * (D.n - yes)) / D.n, catImp };
+    /** bits et asked sont dans l'espace du pool complet ; seules les questions posées comptent. */
+    fromBits(name, bits, asked, seed) {
+      let yes = 0, n = 0;
+      for (let i = 0; i < D.n; i++) if (asked[i]) { n++; yes += bits[i] ? 1 : 0; }
+      const catImp = D.byCat.map((list) => {
+        let a = 0, y = 0;
+        list.forEach((i) => { if (asked[i]) { a++; y += bits[i] ? 1 : 0; } });
+        return a ? (100 * y) / a : 0;
+      });
+      return { name, kind: 'full', bits, asked, seed, n, yes, purity: n ? (100 * (n - yes)) / n : 100, catImp };
     },
     tier(p) {
       for (const t of D.tiers) if (p >= t.min) return t;
@@ -924,13 +1123,17 @@ window.POP_DATA = {
       }
       return A[0] || { emoji: '🎲', name: 'Inclassable', desc: 'Même les données ne savent pas quoi penser de vous.' };
     },
-    /** Badges : yes (toutes les ids à OUI ; rule.mode:"any" = au moins une), catMin, catMax. */
+    /** Badges : yes (toutes les ids posées à OUI ; rule.mode:"any" = au moins une), catMin, catMax. */
     badges(p) {
       return D.badges.filter((b) => {
         const r = b.rule;
         if (r.type === 'yes') {
           if (!p.bits || !Array.isArray(r.ids) || !r.ids.length) return false;
-          const vals = r.ids.map((id) => (D.qIdx.has(id) ? p.bits[D.qIdx.get(id)] === 1 : false));
+          // Les questions étant tirées au sort, on ne juge que celles qui ont été posées
+          // (il en faut au moins la moitié pour décrocher le badge).
+          const ids = r.ids.filter((id) => D.qIdx.has(id) && p.asked[D.qIdx.get(id)]);
+          if (ids.length < Math.ceil(r.ids.length / 2)) return false;
+          const vals = ids.map((id) => p.bits[D.qIdx.get(id)] === 1);
           return r.mode === 'any' ? vals.some(Boolean) : vals.every(Boolean);
         }
         const ci = D.catIdx.get(r.cat);
@@ -944,7 +1147,7 @@ window.POP_DATA = {
 
   /* ------------------------------------------------------------------ *
    * Codec : codes de résultat sans serveur (base64url)
-   *  #r= complet : [1][ver data][len pseudo][pseudo UTF-8 ≤48][bits réponses][checksum]
+   *  #r= complet : [1][ver data][len pseudo][pseudo UTF-8 ≤48][graine 4 octets][bits réponses, ordre de la partie][checksum]
    *  #p= discret : [2][ver data][len pseudo][pseudo][pureté×10 (2 octets)][impureté/cat (1 octet chacune)][checksum]
    * ------------------------------------------------------------------ */
   const Codec = (function () {
@@ -973,12 +1176,15 @@ window.POP_DATA = {
     }
     function finish(arr) { const out = new Uint8Array(arr.length + 1); out.set(arr); out[arr.length] = checksum(out, arr.length); return b64enc(out); }
 
-    function encodeFull(name, bits) {
+    /** bits : espace du pool complet. */
+    function encodeFull(name, seed, bits) {
+      const G = Game.get(seed);
       const nb = nameBytes(name);
-      const nBytes = Math.ceil(D.n / 8);
-      const arr = new Uint8Array(3 + nb.length + nBytes);
+      const arr = new Uint8Array(3 + nb.length + 4 + Math.ceil(G.n / 8));
       arr[0] = 1; arr[1] = D.version & 0xff; arr[2] = nb.length; arr.set(nb, 3);
-      for (let i = 0; i < D.n; i++) if (bits[i]) arr[3 + nb.length + (i >> 3)] |= 0x80 >> (i & 7);
+      let o = 3 + nb.length;
+      arr[o++] = (G.seed >>> 24) & 0xff; arr[o++] = (G.seed >>> 16) & 0xff; arr[o++] = (G.seed >>> 8) & 0xff; arr[o++] = G.seed & 0xff;
+      G.order.forEach((pi, k) => { if (bits[pi]) arr[o + (k >> 3)] |= 0x80 >> (k & 7); });
       return finish(arr);
     }
     function encodeScore(name, purity, catImp) {
@@ -1022,12 +1228,13 @@ window.POP_DATA = {
       catch (e) { return { ok: false, error: ERR.broken }; }
       let o = 3 + nl;
       if (b[0] === 1) {
-        if (b.length !== o + Math.ceil(D.n / 8) + 1) return { ok: false, error: ERR.version };
-        const raw = new Int8Array(D.n);
-        for (let i = 0; i < D.n; i++) raw[i] = b[o + (i >> 3)] & (0x80 >> (i & 7)) ? 1 : 0;
-        const bits = Engine.finalize(raw);
-        const p = Score.fromBits(name, bits);
-        p.code = encodeFull(name, bits);
+        if (b.length !== o + 4 + Math.ceil(D.gameN / 8) + 1) return { ok: false, error: ERR.version };
+        const G = Game.get(((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0); o += 4;
+        const raw = new Int8Array(G.n);
+        for (let k = 0; k < G.n; k++) raw[k] = b[o + (k >> 3)] & (0x80 >> (k & 7)) ? 1 : 0;
+        const bits = G.toPool(G.E.finalize(raw));
+        const p = Score.fromBits(name, bits, G.asked, G.seed);
+        p.code = encodeFull(name, G.seed, bits);
         return { ok: true, profile: p };
       }
       if (b.length !== o + 2 + D.cats.length + 1) return { ok: false, error: ERR.version };
@@ -1056,14 +1263,15 @@ window.POP_DATA = {
       r.profile.me = true;
       return r.profile;
     },
-    setMe(bits, name) {
-      const code = Codec.encodeFull(name, bits);
+    /** bits : espace du pool complet. */
+    setMe(seed, bits, name) {
+      const code = Codec.encodeFull(name, seed, bits);
       Store.set('me', code);
       return Profiles.me();
     },
     renameMe(name) {
       const me = Profiles.me();
-      if (me && me.kind === 'full' && name) Store.set('me', Codec.encodeFull(name, me.bits));
+      if (me && me.kind === 'full' && name) Store.set('me', Codec.encodeFull(name, me.seed, me.bits));
     },
     friendCodes() { const l = Store.get('band', []); return Array.isArray(l) ? l.filter((c) => typeof c === 'string') : []; },
     friends() {
@@ -1348,14 +1556,14 @@ window.POP_DATA = {
   /* ------------------------------------------------------------------ *
    * Carte question (partagée solo / live) + swipe
    * ------------------------------------------------------------------ */
-  function questionCard(i, extra) {
-    const q = D.qs[i], c = D.cats[q.c];
+  function questionCard(G, i, extra) {
+    const q = G.qs[i], c = D.cats[q.c];
     return h('article', { class: 'qcard enter', 'aria-labelledby': 'qtext-' + i },
       h('span', { class: 'stamp yes', 'aria-hidden': 'true' }, 'OUI'),
       h('span', { class: 'stamp no', 'aria-hidden': 'true' }, 'NON'),
       h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
         h('span', { class: 'chip' }, h('span', { class: 'em', 'aria-hidden': 'true' }, c.emoji), c.label),
-        D.gateIdx[i] >= 0 ? h('span', { class: 'chip', style: 'border-color:rgba(220,255,58,.5);color:var(--acid);font-size:12.5px' }, '🔓 Débloquée') : null),
+        G.gateIdx[i] >= 0 ? h('span', { class: 'chip', style: 'border-color:rgba(220,255,58,.5);color:var(--acid);font-size:12.5px' }, '🔓 Débloquée') : null),
       h('p', { class: 'qtext', id: 'qtext-' + i }, q.q),
       extra || h('div', { class: 'qhint', 'aria-hidden': 'true' }, h('span', null, '← Non'), h('span', null, 'Oui →')));
   }
@@ -1416,25 +1624,30 @@ window.POP_DATA = {
    * Quiz solo
    * ------------------------------------------------------------------ */
   const Quiz = (function () {
-    let hist = []; // [[index, 0|1], …] dans l'ordre où les questions ont été posées
+    let hist = []; // [[index dans la partie, 0|1], …] dans l'ordre où les questions ont été posées
+    let G = null;  // partie en cours (questions tirées au sort)
     let busy = false;
-    function answers() { const a = Engine.blank(); hist.forEach(([i, v]) => { a[i] = v; }); return a; }
-    function cur() { const last = hist.length ? hist[hist.length - 1][0] : -1; return Engine.next(last + 1, answers()); }
-    function save() { Store.set('progress', { v: D.version, n: D.n, h: hist.map(([i, v]) => [D.qs[i].id, v]) }); }
+    function game() { if (!G) G = Game.fresh(); return G; }
+    function answers() { const a = game().E.blank(); hist.forEach(([i, v]) => { a[i] = v; }); return a; }
+    function cur() { const last = hist.length ? hist[hist.length - 1][0] : -1; return game().E.next(last + 1, answers()); }
+    function save() { Store.set('progress', { v: D.version, seed: game().seed, h: hist.map(([i, v]) => [G.qs[i].id, v]) }); }
     /** Recharge en rejouant la séquence (ignore tout ce qui ne colle plus aux données). */
     function load() {
       hist = [];
       const p = Store.get('progress', null);
-      if (!p || p.v !== D.version || !Array.isArray(p.h)) return;
+      if (!p || p.v !== D.version || !Game.isSeed(p.seed) || !Array.isArray(p.h)) { if (!G) G = Game.fresh(); return; }
+      G = Game.get(p.seed);
+      const pos = new Map(G.qs.map((q, k) => [q.id, k]));
       for (const e of p.h) {
-        if (!Array.isArray(e) || !D.qIdx.has(e[0])) break;
-        const i = D.qIdx.get(e[0]);
+        if (!Array.isArray(e) || !pos.has(e[0])) break;
+        const i = pos.get(e[0]);
         if (i !== cur()) break;
         hist.push([i, e[1] ? 1 : 0]);
       }
     }
     function hasProgress() { load(); return hist.length > 0 && cur() !== -1; }
-    function reset() { hist = []; Store.del('progress'); }
+    /** Nouvelle partie : nouveau tirage de questions. */
+    function reset() { hist = []; G = Game.fresh(); Store.del('progress'); }
 
     function renderCard(mode) {
       const stage = $('#stage');
@@ -1442,13 +1655,13 @@ window.POP_DATA = {
       if (i === -1) { finish(); return; }
       $$('.qcard', stage).forEach((c) => { if (!c.dataset.locked) c.remove(); });
       if (!$('.ghost-card', stage)) stage.appendChild(h('div', { class: 'ghost-card', 'aria-hidden': 'true' }));
-      const card = questionCard(i);
+      const card = questionCard(G, i);
       if (mode === 'back') card.classList.replace('enter', 'back-in');
       stage.appendChild(card);
       attachSwipe(card, (yes) => answer(yes, true));
       // Méta + progression
       const a = answers();
-      const done = hist.length, left = Engine.remaining(i, a);
+      const done = hist.length, left = G.E.remaining(i, a);
       const pct = Math.round((100 * done) / (done + left));
       const bar = $('#quizProgress');
       bar.firstElementChild.style.width = pct + '%';
@@ -1456,9 +1669,9 @@ window.POP_DATA = {
       $('#quizCount').textContent = 'Question ' + (done + 1);
       $('#quizLeft').textContent = left > 1 ? 'encore ' + (left - 1) + ' max' : 'dernière !';
       const yes = hist.reduce((s2, e) => s2 + e[1], 0);
-      $('#quizPurity').textContent = done ? 'Pureté provisoire ' + fmtPct((100 * (D.n - yes)) / D.n, 0) : '';
+      $('#quizPurity').textContent = done ? 'Pureté provisoire ' + fmtPct((100 * (G.n - yes)) / G.n, 0) : '';
       $('#quizBack').disabled = done === 0;
-      announce('Question ' + (done + 1) + ', ' + D.cats[D.qs[i].c].label + ' : ' + D.qs[i].q);
+      announce('Question ' + (done + 1) + ', ' + D.cats[G.qs[i].c].label + ' : ' + G.qs[i].q);
     }
     function answer(yes, fromSwipe) {
       if (busy || current !== 'quiz') return;
@@ -1471,7 +1684,7 @@ window.POP_DATA = {
       Sound.play(yes ? 'yes' : 'no');
       const btn = $(yes ? '#yesBtn' : '#noBtn');
       btn.classList.add('pressed'); setTimeout(() => btn.classList.remove('pressed'), 140);
-      if (yes && D.qs[i].quip) showQuip(D.qs[i].quip);
+      if (yes && G.qs[i].quip) showQuip(G.qs[i].quip);
       flyOut($('#stage .qcard:not([data-locked])'), yes);
       if (reduceMotion()) { busy = false; renderCard(); return; }
       setTimeout(() => { busy = false; renderCard(); }, fromSwipe ? 120 : 170);
@@ -1483,8 +1696,7 @@ window.POP_DATA = {
       renderCard('back');
     }
     function finish() {
-      const bits = Engine.finalize(answers());
-      Profiles.setMe(bits, Home.name() || 'Anonyme');
+      Profiles.setMe(G.seed, G.toPool(G.E.finalize(answers())), Home.name() || 'Anonyme');
       reset();
       Result.fresh = true;
       go('#/resultat');
@@ -1505,9 +1717,9 @@ window.POP_DATA = {
       else if (k === 'backspace') { e.preventDefault(); back(); }
     }
     /** Depuis le live : reprendre en solo là où la room s'est arrêtée. */
-    function fromAnswers(ans, upTo) {
-      hist = [];
-      for (let i = 0; i < Math.min(upTo, D.n); i++) if (Engine.eligible(i, answers())) hist.push([i, ans[i] === 1 ? 1 : 0]);
+    function fromAnswers(game, ans, upTo) {
+      hist = []; G = game;
+      for (let i = 0; i < Math.min(upTo, G.n); i++) if (G.E.eligible(i, answers())) hist.push([i, ans[i] === 1 ? 1 : 0]);
       save();
     }
     return { init, enter, key, reset, hasProgress, savedCount: () => hist.length, fromAnswers, _answer: answer, _back: back, _hist: () => hist.slice() };
@@ -1674,12 +1886,18 @@ window.POP_DATA = {
    * ------------------------------------------------------------------ */
   const Band = (function () {
     const COLORS = ['#ff2fb9', '#22e8ff', '#dcff3a', '#a173ff'];
-    /** Similarité 0-100 : Jaccard sur les OUI si les deux profils sont complets, sinon distance des catégories. */
+    /** Similarité 0-100 : Jaccard sur les OUI aux questions posées aux deux (profils complets),
+     *  sinon (ou s'ils ont trop peu de questions en commun) distance des catégories. */
     function similarity(a, b) {
       if (a.kind === 'full' && b.kind === 'full') {
-        let inter = 0, uni = 0;
-        for (let i = 0; i < D.n; i++) { if (a.bits[i] || b.bits[i]) uni++; if (a.bits[i] && b.bits[i]) inter++; }
-        return uni ? (100 * inter) / uni : 100;
+        let inter = 0, uni = 0, common = 0;
+        for (let i = 0; i < D.n; i++) {
+          if (!a.asked[i] || !b.asked[i]) continue;
+          common++;
+          if (a.bits[i] || b.bits[i]) uni++;
+          if (a.bits[i] && b.bits[i]) inter++;
+        }
+        if (common >= 20) return uni ? (100 * inter) / uni : 100;
       }
       const diff = a.catImp.reduce((s2, v, i) => s2 + Math.abs(v - b.catImp[i]), 0) / a.catImp.length;
       return 100 - diff;
@@ -1714,8 +1932,11 @@ window.POP_DATA = {
         out.push(h('div', { class: 'stat', style: 'animation-delay:.16s' }, h('div', { class: 'k' }, '🤝 Oui en commun'),
           h('ul', null, prs.slice(0, 5).map((p) => h('li', null, who(p.a) + ' & ' + who(p.b) + ' : ' + plural(p.c, 'oui', 'oui') + ' en commun')))));
         // Le/la seul·e à avoir…
+        // (uniquement les questions posées à au moins deux profils : chaque partie a son propre tirage)
+        const askedBy = (k) => full.filter((p) => p.asked[k]).length;
         const solo = [];
         for (let k = 0; k < D.n; k++) {
+          if (askedBy(k) < 2) continue;
           const ys = full.filter((p) => p.bits[k]);
           if (ys.length === 1) solo.push({ k, p: ys[0] });
         }
@@ -1726,9 +1947,9 @@ window.POP_DATA = {
         }
         // Personne n'a osé…
         const none = [];
-        for (let k = 0; k < D.n; k++) if (!full.some((p) => p.bits[k])) none.push(k);
+        for (let k = 0; k < D.n; k++) if (askedBy(k) >= 2 && !full.some((p) => p.bits[k])) none.push(k);
         if (none.length) {
-          const picked = pickOrder(none, (k) => (full.some((p) => Engine.eligible(k, p.bits)) ? 3 : 0) + D.depth[k]).slice(0, 3);
+          const picked = pickOrder(none, (k) => (full.some((p) => p.asked[k] && PoolE.eligible(k, p.bits)) ? 3 : 0) + D.depth[k]).slice(0, 3);
           out.push(h('div', { class: 'stat', style: 'animation-delay:.32s' }, h('div', { class: 'k' }, '🙈 Personne n\'a osé…'),
             h('ul', null, picked.map((k) => h('li', null, D.qs[k].q)))));
         }
@@ -1876,7 +2097,7 @@ window.POP_DATA = {
     let S = null;      // état de session
     let lastKey = '';  // pour ne reconstruire la vue que si nécessaire
     const isPid = (v) => typeof v === 'string' && /^[a-z0-9]{6,16}$/.test(v);
-    const isIdx = (v) => Number.isInteger(v) && v >= 0 && v < D.n;
+    const isIdx = (v) => Number.isInteger(v) && v >= 0 && v < D.gameN;
     const isCode = (v) => typeof v === 'string' && v.length === 5 && [...v].every((ch) => ALPHA.includes(ch));
     const myPid = () => { let p = Session.get('pid', null); if (!isPid(p)) { p = randId(10); Session.set('pid', p); } return p; };
 
@@ -1906,13 +2127,13 @@ window.POP_DATA = {
       const mode = m.mode === 'names' ? 'names' : 'anon';
       switch (t) {
         case 'welcome': {
-          if (!isPid(m.pid) || !['lobby', 'question', 'reveal', 'end'].includes(m.phase)) return null;
-          if (!(m.idx === -1 || isIdx(m.idx)) || !Number.isInteger(m.num) || m.num < 0 || m.num > D.n) return null;
-          if (!Array.isArray(m.yes) || m.yes.length > D.n || !m.yes.every(isIdx)) return null;
-          return { type: t, pid: m.pid, mode, phase: m.phase, idx: m.idx, num: m.num, yes: m.yes, cur: m.cur === 1 ? 1 : m.cur === 0 ? 0 : -1 };
+          if (!isPid(m.pid) || !Game.isSeed(m.seed) || !['lobby', 'question', 'reveal', 'end'].includes(m.phase)) return null;
+          if (!(m.idx === -1 || isIdx(m.idx)) || !Number.isInteger(m.num) || m.num < 0 || m.num > D.gameN) return null;
+          if (!Array.isArray(m.yes) || m.yes.length > D.gameN || !m.yes.every(isIdx)) return null;
+          return { type: t, pid: m.pid, seed: m.seed, mode, phase: m.phase, idx: m.idx, num: m.num, yes: m.yes, cur: m.cur === 1 ? 1 : m.cur === 0 ? 0 : -1 };
         }
         case 'lobby': { const pl = vPlayers(m.players); return pl ? { type: t, players: pl, mode } : null; }
-        case 'q': return isIdx(m.idx) && Number.isInteger(m.num) && m.num >= 1 && m.num <= D.n ? { type: t, idx: m.idx, num: m.num } : null;
+        case 'q': return isIdx(m.idx) && Number.isInteger(m.num) && m.num >= 1 && m.num <= D.gameN ? { type: t, idx: m.idx, num: m.num } : null;
         case 'status': return isIdx(m.idx) && Array.isArray(m.done) && m.done.length <= 40 && m.done.every(isPid) ? { type: t, idx: m.idx, done: m.done } : null;
         case 'reveal': {
           const ints = ['yes', 'total', 'skipped'].every((k) => Number.isInteger(m[k]) && m[k] >= 0 && m[k] <= 40);
@@ -1975,9 +2196,10 @@ window.POP_DATA = {
     }
 
     /* ---------- Hôte ---------- */
-    function hostPlayer(pid, name, isHost) { return { pid, name, host: !!isHost, on: true, ans: Engine.blank(), conn: null, lastSeen: Date.now(), lastReact: 0, msgCount: 0, msgWin: 0 }; }
+    function hostPlayer(pid, name, isHost) { return { pid, name, host: !!isHost, on: true, ans: S.game.E.blank(), conn: null, lastSeen: Date.now(), lastReact: 0, msgCount: 0, msgWin: 0 }; }
     async function createRoom(name) {
-      S = { role: 'host', phase: 'connecting', name, pid: myPid(), mode: 'anon', idx: -1, num: 0, players: new Map(), reveal: null, results: [], myAns: Engine.blank(), peer: null, code: '' };
+      const game = Game.fresh(); // nouveau tirage de questions pour chaque room
+      S = { role: 'host', phase: 'connecting', name, pid: myPid(), game, mode: 'anon', idx: -1, num: 0, players: new Map(), reveal: null, results: [], myAns: game.E.blank(), peer: null, code: '' };
       S.players.set(S.pid, hostPlayer(S.pid, name, true));
       S.myAns = S.players.get(S.pid).ans; // l'hôte joue : ses réponses = son entrée joueur
       render();
@@ -2031,9 +2253,9 @@ window.POP_DATA = {
         if (p.conn && p.conn !== conn) { try { p.conn.close(); } catch (e) { /* */ } }
         p.conn = conn; p.on = true; p.name = m.name; p.lastSeen = now; conn._pid = m.pid;
         const yes = []; p.ans.forEach((v, i) => { if (v === 1) yes.push(i); });
-        Transport.send(conn, { type: 'welcome', pid: p.pid, mode: S.mode, phase: S.phase === 'connecting' ? 'lobby' : S.phase, idx: S.idx, num: S.num, yes, cur: S.idx >= 0 ? p.ans[S.idx] : -1 });
+        Transport.send(conn, { type: 'welcome', pid: p.pid, seed: S.game.seed, mode: S.mode, phase: S.phase === 'connecting' ? 'lobby' : S.phase, idx: S.idx, num: S.num, yes, cur: S.idx >= 0 ? p.ans[S.idx] : -1 });
         // si on arrive en pleine question et que la porte est fermée pour lui : NON auto
-        if (S.phase === 'question' && S.idx >= 0 && p.ans[S.idx] === -1 && !Engine.eligible(S.idx, p.ans)) p.ans[S.idx] = 0;
+        if (S.phase === 'question' && S.idx >= 0 && p.ans[S.idx] === -1 && !S.game.E.eligible(S.idx, p.ans)) p.ans[S.idx] = 0;
         if (S.phase === 'reveal' && S.reveal) Transport.send(conn, Object.assign({ type: 'reveal' }, S.reveal));
         if (S.phase === 'end') Transport.send(conn, resultsMsg());
         hostBroadcast(lobbyMsg());
@@ -2072,7 +2294,7 @@ window.POP_DATA = {
     function hostRecord(p, idx, yes, noRender) {
       if (S.phase !== 'question' || idx !== S.idx) return;
       // l'hôte fait autorité sur les portes
-      p.ans[idx] = yes && Engine.eligible(idx, p.ans) ? 1 : 0;
+      p.ans[idx] = yes && S.game.E.eligible(idx, p.ans) ? 1 : 0;
       hostBroadcast({ type: 'status', idx, done: [...S.players.values()].filter((x) => x.ans[idx] !== -1).map((x) => x.pid) });
       hostBroadcast(lobbyMsg());
       if (!noRender) render();
@@ -2095,14 +2317,14 @@ window.POP_DATA = {
     function hostAdvance() {
       const list = [...S.players.values()];
       let i = S.idx + 1;
-      for (; i < D.n; i++) {
+      for (; i < D.gameN; i++) {
         const present = list.filter((p) => p.on);
-        if (present.some((p) => Engine.eligible(i, p.ans))) break;
+        if (present.some((p) => S.game.E.eligible(i, p.ans))) break;
         list.forEach((p) => { p.ans[i] = 0; }); // tout le monde exclu → NON automatique
       }
-      if (i >= D.n) { hostEnd(); return; }
+      if (i >= D.gameN) { hostEnd(); return; }
       S.idx = i; S.num++; S.phase = 'question'; S.reveal = null;
-      list.forEach((p) => { if (!Engine.eligible(i, p.ans)) p.ans[i] = 0; });
+      list.forEach((p) => { if (!S.game.E.eligible(i, p.ans)) p.ans[i] = 0; });
       hostBroadcast({ type: 'q', idx: i, num: S.num });
       hostBroadcast(lobbyMsg());
       onQuestion(i);
@@ -2116,14 +2338,14 @@ window.POP_DATA = {
       list.forEach((p) => { if (p.ans[idx] === -1) p.ans[idx] = 0; }); // absents / pas répondu → NON
       const counted = list.filter((p) => p.on || p.ans[idx] === 1);
       const yesP = counted.filter((p) => p.ans[idx] === 1);
-      const skipped = counted.filter((p) => !Engine.eligible(idx, p.ans)).length;
+      const skipped = counted.filter((p) => !S.game.E.eligible(idx, p.ans)).length;
       S.reveal = { idx, yes: yesP.length, total: counted.length, skipped, names: S.mode === 'names' ? yesP.map((p) => p.name) : null };
       S.phase = 'reveal';
       hostBroadcast(Object.assign({ type: 'reveal' }, S.reveal));
       onReveal();
     }
     function resultsMsg() {
-      return { type: 'results', list: [...S.players.values()].map((p) => ({ pid: p.pid, code: Codec.encodeFull(p.name, Engine.finalize(p.ans)) })) };
+      return { type: 'results', list: [...S.players.values()].map((p) => ({ pid: p.pid, code: Codec.encodeFull(p.name, S.game.seed, S.game.toPool(S.game.E.finalize(p.ans))) })) };
     }
     function hostEnd() {
       S.phase = 'end'; S.idx = Math.max(S.idx, 0);
@@ -2142,9 +2364,11 @@ window.POP_DATA = {
       if (S && S.role === 'guest' && S.code === code && S.phase !== 'error' && S.phase !== 'closed') { render(true); return; }
       leave(true);
       const saved = Session.get('guest', null);
-      const myAns = Engine.blank();
-      if (saved && saved.code === code && typeof saved.ans === 'string' && saved.ans.length === D.n) for (let i = 0; i < D.n; i++) myAns[i] = saved.ans[i] === '1' ? 1 : saved.ans[i] === '0' ? 0 : -1;
-      S = { role: 'guest', phase: 'connecting', code, name, pid: myPid(), mode: 'anon', idx: -1, num: 0, players: [], done: [], reveal: null, results: [], myAns, peer: null, conn: null, retries: 0, lastHost: Date.now() };
+      const myAns = new Int8Array(D.gameN).fill(-1);
+      // la partie (graine) est fixée par l'hôte dans « welcome » ; on reprend celle sauvegardée en attendant
+      const resume = saved && saved.code === code && Game.isSeed(saved.seed) && typeof saved.ans === 'string' && saved.ans.length === D.gameN;
+      if (resume) for (let i = 0; i < D.gameN; i++) myAns[i] = saved.ans[i] === '1' ? 1 : saved.ans[i] === '0' ? 0 : -1;
+      S = { role: 'guest', phase: 'connecting', code, name, pid: myPid(), game: resume ? Game.get(saved.seed) : null, mode: 'anon', idx: -1, num: 0, players: [], done: [], reveal: null, results: [], myAns, peer: null, conn: null, retries: 0, lastHost: Date.now() };
       saveGuest();
       render();
       try {
@@ -2165,7 +2389,7 @@ window.POP_DATA = {
       conn.on('close', () => { if (S && S.conn === conn) guestLost(); });
       Transport.send(conn, { type: 'hello', pid: S.pid, name: S.name, v: D.version });
     }
-    function saveGuest() { if (S && S.role === 'guest') Session.set('guest', { code: S.code, name: S.name, ans: Array.from(S.myAns, (v) => (v === 1 ? '1' : v === 0 ? '0' : '-')).join('') }); }
+    function saveGuest() { if (S && S.role === 'guest') Session.set('guest', { code: S.code, name: S.name, seed: S.game ? S.game.seed : null, ans: Array.from(S.myAns, (v) => (v === 1 ? '1' : v === 0 ? '0' : '-')).join('') }); }
     function guestSend(msg) { Transport.send(S && S.conn, msg); }
     function guestTick() {
       if (!S || S.role !== 'guest') return;
@@ -2189,9 +2413,11 @@ window.POP_DATA = {
       const m = validate(raw, true);
       if (!m) return;
       S.lastHost = Date.now();
+      if (!S.game && ['q', 'status', 'reveal', 'end', 'results'].includes(m.type)) return; // pas encore reçu « welcome »
       switch (m.type) {
         case 'ping': guestSend({ type: 'pong' }); break;
         case 'welcome': {
+          if (!S.game || S.game.seed !== m.seed) { S.game = Game.get(m.seed); S.myAns = S.game.E.blank(); }
           S.mode = m.mode; S.num = m.num; S.idx = m.idx;
           m.yes.forEach((i) => { S.myAns[i] = 1; });
           // réponse envoyée pendant une coupure ? on la renvoie
@@ -2250,29 +2476,28 @@ window.POP_DATA = {
     }
     function answerSelf(yes) {
       if (!S || S.phase !== 'question' || S.myAns[S.idx] !== -1) return;
-      if (!Engine.eligible(S.idx, S.myAns)) return;
+      if (!S.game.E.eligible(S.idx, S.myAns)) return;
       buzz(yes ? 18 : 10); Sound.play(yes ? 'yes' : 'no');
-      if (yes && D.qs[S.idx].quip) showQuip(D.qs[S.idx].quip);
+      if (yes && S.game.qs[S.idx].quip) showQuip(S.game.qs[S.idx].quip);
       flyOut($('#liveRoot .qcard:not([data-locked])'), yes);
       if (S.role === 'host') hostAnswerSelf(yes);
       else { S.myAns[S.idx] = yes ? 1 : 0; saveGuest(); guestSend({ type: 'answer', idx: S.idx, yes }); setTimeout(() => render(), reduceMotion() ? 0 : 260); }
     }
     function onQuestion(i, resumed) {
-      if (S.role === 'guest' && S.myAns[i] === -1 && !Engine.eligible(i, S.myAns)) {
+      if (S.role === 'guest' && S.myAns[i] === -1 && !S.game.E.eligible(i, S.myAns)) {
         S.myAns[i] = 0; S.autoSkip = true; saveGuest();
         guestSend({ type: 'answer', idx: i, yes: false, auto: true });
       } else if (S.role === 'host') {
-        S.autoSkip = !Engine.eligible(i, S.myAns);
+        S.autoSkip = !S.game.E.eligible(i, S.myAns);
         if (S.autoSkip) S.myAns[i] = 0;
-      } else S.autoSkip = S.myAns[i] === 0 && !Engine.eligible(i, S.myAns);
+      } else S.autoSkip = S.myAns[i] === 0 && !S.game.E.eligible(i, S.myAns);
       if (!resumed) Sound.play('pop');
       render();
-      if (current === 'live') announce('Question ' + S.num + ' : ' + D.qs[i].q);
+      if (current === 'live') announce('Question ' + S.num + ' : ' + S.game.qs[i].q);
     }
     function onReveal() { Sound.play('reveal'); buzz(20); render(); }
     function onEnd() {
-      const bits = Engine.finalize(S.myAns);
-      Profiles.setMe(bits, S.name);
+      Profiles.setMe(S.game.seed, S.game.toPool(S.game.E.finalize(S.myAns)), S.name);
       Session.del('guest');
       render();
       if (current === 'live') { FX.flash(); FX.confetti(140); Sound.play('win'); }
@@ -2380,7 +2605,7 @@ window.POP_DATA = {
         frag.appendChild(h('div', { class: 'alert' }, h('b', null, closed ? 'L\'hôte a quitté la room (ou le réseau a lâché).' : 'Oups.'), closed ? 'Impossible de se reconnecter après plusieurs essais.' : S.error));
         frag.appendChild(h('div', { class: 'card stack', style: 'margin-top:14px' },
           h('p', { class: 'muted', style: 'margin:0' }, 'Plan B : jouez chacun en solo, puis échangez vos liens dans « Ma bande ». Même fun, zéro réseau.'),
-          hasAnswers && S.idx >= 0 ? h('button', { class: 'btn btn-acid', type: 'button', onclick: () => { Quiz.fromAnswers(S.myAns, S.idx + 1); leave(true); go('#/quiz'); } }, '⏩ Finir la partie en solo') : null,
+          hasAnswers && S.idx >= 0 && S.game ? h('button', { class: 'btn btn-acid', type: 'button', onclick: () => { Quiz.fromAnswers(S.game, S.myAns, S.idx + 1); leave(true); go('#/quiz'); } }, '⏩ Finir la partie en solo') : null,
           h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { leave(true); Quiz.reset(); go('#/quiz'); } }, '🎯 Jouer en solo'),
           h('button', { class: 'btn', type: 'button', onclick: () => { leave(true); go('#/bande'); } }, '👯 Ma bande (partage de codes)'),
           h('button', { class: 'btn btn-cyan', type: 'button', onclick: () => { const c = S.code, r = S.role, n = S.name; leave(true); if (r === 'guest' && c) joinRoom(c, n); else render(true); } }, '🔁 Réessayer')));
@@ -2437,8 +2662,8 @@ window.POP_DATA = {
       const mine = S.myAns[i];
       frag.appendChild(header('Question ' + S.num, 'Live · ' + (S.mode === 'names' ? 'noms balancés' : 'anonyme')));
       const left = h('div', { class: 'live-q' });
-      if (mine === -1 && Engine.eligible(i, S.myAns)) {
-        const card = questionCard(i);
+      if (mine === -1 && S.game.E.eligible(i, S.myAns)) {
+        const card = questionCard(S.game, i);
         const stage = h('div', { class: 'stage', style: 'margin-top:0' }, card);
         attachSwipe(card, (yes) => answerSelf(yes));
         left.appendChild(stage);
@@ -2448,13 +2673,13 @@ window.POP_DATA = {
       } else {
         const c = presentCount();
         let note;
-        if (S.autoSkip || (mine === 0 && !Engine.eligible(i, S.myAns))) {
-          const b = Engine.blocker(i, S.myAns);
-          note = h('div', { class: 'skipnote' }, '⏭️ Question passée — ' + (b >= 0 ? 'tu as dit non à « ' + D.qs[b].q + ' »' : 'elle ne te concerne pas') + '.');
+        if (S.autoSkip || (mine === 0 && !S.game.E.eligible(i, S.myAns))) {
+          const b = S.game.E.blocker(i, S.myAns);
+          note = h('div', { class: 'skipnote' }, '⏭️ Question passée — ' + (b >= 0 ? 'tu as dit non à « ' + S.game.qs[b].q + ' »' : 'elle ne te concerne pas') + '.');
         } else {
           note = h('div', { class: 'skipnote', style: 'color:' + (mine === 1 ? 'var(--mag)' : 'var(--cyan)') + ';border-color:currentColor' }, 'Tu as répondu ' + (mine === 1 ? 'OUI 😈' : 'NON 😇') + '. Les autres réfléchissent…');
         }
-        left.appendChild(h('div', { class: 'stage', style: 'margin-top:0' }, questionCard(i, note)));
+        left.appendChild(h('div', { class: 'stage', style: 'margin-top:0' }, questionCard(S.game, i, note)));
         left.appendChild(h('div', { class: 'waiting' }, h('span', { class: 'dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', { id: 'liveCount' }, c.done + ' / ' + c.on + ' ont répondu')));
       }
       const side = h('div', { class: 'card stack' },
@@ -2462,7 +2687,7 @@ window.POP_DATA = {
         h('div', { id: 'livePlayers' }, playersView()), reactBar());
       if (S.role === 'host') {
         side.appendChild(h('button', { class: 'btn btn-acid', type: 'button', onclick: hostReveal }, '👀 Révéler maintenant'));
-        side.appendChild(h('button', { class: 'link-btn', type: 'button', onclick: () => { if (confirm('Terminer la partie maintenant ? Les questions restantes compteront NON.')) { for (let k = S.idx; k < D.n; k++) S.players.forEach((p) => { if (p.ans[k] === -1) p.ans[k] = 0; }); hostEnd(); } } }, 'Terminer la partie'));
+        side.appendChild(h('button', { class: 'link-btn', type: 'button', onclick: () => { if (confirm('Terminer la partie maintenant ? Les questions restantes compteront NON.')) { for (let k = S.idx; k < D.gameN; k++) S.players.forEach((p) => { if (p.ans[k] === -1) p.ans[k] = 0; }); hostEnd(); } } }, 'Terminer la partie'));
       } else side.appendChild(h('button', { class: 'link-btn', type: 'button', onclick: () => { if (confirm('Quitter la room ?')) leave(); } }, 'Quitter la room'));
       frag.appendChild(h('div', { class: 'live-grid' }, left, side));
       return frag;
@@ -2474,8 +2699,8 @@ window.POP_DATA = {
       setTimeout(() => { gauge.style.width = (r.total ? (100 * r.yes) / r.total : 0) + '%'; }, 80);
       const mine = S.myAns[i];
       const main = h('div', { class: 'card center' },
-        h('span', { class: 'chip', style: 'margin:0 auto' }, h('span', { class: 'em', 'aria-hidden': 'true' }, D.cats[D.qs[i].c].emoji), D.cats[D.qs[i].c].label),
-        h('p', { class: 'qtext', style: 'font-size:clamp(18px,4.6vw,30px);margin:14px 0 0' }, D.qs[i].q),
+        h('span', { class: 'chip', style: 'margin:0 auto' }, h('span', { class: 'em', 'aria-hidden': 'true' }, D.cats[S.game.qs[i].c].emoji), D.cats[S.game.qs[i].c].label),
+        h('p', { class: 'qtext', style: 'font-size:clamp(18px,4.6vw,30px);margin:14px 0 0' }, S.game.qs[i].q),
         h('div', { role: 'status' }, h('div', { class: 'reveal-big glow-m' }, r.yes + '/' + r.total), h('p', { class: 'reveal-lbl' }, r.yes > 1 ? 'ont dit OUI' : r.yes === 1 ? 'a dit OUI' : 'n\'a dit OUI')),
         h('div', { class: 'gauge', role: 'img', 'aria-label': r.yes + ' oui sur ' + r.total }, gauge),
         r.names && r.names.length ? h('div', { class: 'names' }, r.names.map((n, k) => h('span', { style: 'animation-delay:' + (0.4 + k * 0.08) + 's' }, n))) : null,
@@ -2574,7 +2799,7 @@ window.POP_DATA = {
     route();
   }
   // API minimale exposée (tests / console)
-  window.PurOuPas = { D, Engine, Score, Codec, Profiles, Quiz, Live, Band };
+  window.PurOuPas = { D, Game, Score, Codec, Profiles, Quiz, Live, Band };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 

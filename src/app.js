@@ -194,52 +194,134 @@
     const tiers = (Array.isArray(raw.tiers) ? raw.tiers : []).filter((t) => t && typeof t.min === 'number').slice().sort((a, b) => b.min - a.min);
     const archetypes = (Array.isArray(raw.archetypes) ? raw.archetypes : []).filter((a) => a && a.rule && a.name);
     const badges = (Array.isArray(raw.badges) ? raw.badges : []).filter((b) => b && b.rule && b.name);
-    return { version: Number(raw.version) | 0, cats, catIdx, qs, qIdx, n, gateIdx, depth, byCat, tiers, archetypes, badges };
+    // Nombre de questions tirées par catégorie à chaque partie (par défaut : la moitié du pool).
+    const pg = raw.perGame && typeof raw.perGame === 'object' ? raw.perGame : {};
+    const perGame = cats.map((c, ci) => clamp(Number.isInteger(pg[c.id]) ? pg[c.id] : Math.ceil(byCat[ci].length / 2), 0, byCat[ci].length));
+    const gameN = perGame.reduce((a, b) => a + b, 0);
+    return { version: Number(raw.version) | 0, cats, catIdx, qs, qIdx, n, gateIdx, depth, byCat, tiers, archetypes, badges, perGame, gameN };
+  })();
+
+  /* ------------------------------------------------------------------ *
+   * Game : tirage aléatoire (mais reproductible) des questions d'une partie
+   * Une partie = une graine 32 bits. Même graine → mêmes questions, même ordre.
+   * Les liens de partage et le live transmettent la graine, pas la liste.
+   * ⚠️ Toute modif de cet algo ou du pool impose d'incrémenter la version.
+   * ------------------------------------------------------------------ */
+  const PoolE = D ? makeEngine(D) : null;
+  function mulberry32(a) {
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function newSeed() {
+    try { return crypto.getRandomValues(new Uint32Array(1))[0]; } catch (e) { return (Math.random() * 4294967296) >>> 0; }
+  }
+  const Game = (function () {
+    const cache = new Map();
+    function build(seed) {
+      const rnd = mulberry32(seed);
+      const shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; };
+      // 1. Sélection : quota fixe par catégorie ; une sous-question n'entre que si sa porte est tirée.
+      const sel = new Uint8Array(D.n);
+      D.byCat.forEach((list, ci) => {
+        const pool = shuffle(list.slice());
+        let left = D.perGame[ci], added = true;
+        while (left > 0 && added) {
+          added = false;
+          for (const i of pool) {
+            if (left <= 0) break;
+            if (sel[i] || (D.gateIdx[i] >= 0 && !sel[D.gateIdx[i]])) continue;
+            sel[i] = 1; left--; added = true;
+          }
+        }
+      });
+      // 2. Familles : une question racine suivie de ses sous-questions tirées (ordre du fichier).
+      const root = (i) => { let r = i, guard = 0; while (D.gateIdx[r] >= 0 && guard++ < 50) r = D.gateIdx[r]; return r; };
+      const fam = new Map();
+      for (let i = 0; i < D.n; i++) if (sel[i]) { const r = root(i); if (!fam.has(r)) fam.set(r, []); fam.get(r).push(i); }
+      // 3. Ordre : aléatoire, avec une légère montée en intensité (le fichier va du plus soft au plus hard).
+      const units = [...fam.entries()].map(([r, list]) => ({ c: D.qs[r].c, list, k: r / D.n + rnd() * 0.6 }));
+      units.sort((a, b) => a.k - b.k);
+      // 4. On évite deux familles d'affilée de la même catégorie.
+      for (let i = 1; i < units.length; i++) {
+        if (units[i].c !== units[i - 1].c) continue;
+        const j = units.findIndex((u, k) => k > i && u.c !== units[i].c);
+        if (j > 0) units.splice(i, 0, units.splice(j, 1)[0]);
+      }
+      const order = [].concat(...units.map((u) => u.list));
+      const pos = new Map(order.map((pi, k) => [pi, k]));
+      const qs = order.map((pi) => D.qs[pi]);
+      const gateIdx = order.map((pi) => (D.gateIdx[pi] >= 0 ? pos.get(D.gateIdx[pi]) : -1));
+      const depth = order.map((pi) => D.depth[pi]);
+      const asked = new Uint8Array(D.n); order.forEach((pi) => { asked[pi] = 1; });
+      const G = { seed, order, qs, n: order.length, gateIdx, depth, asked };
+      G.E = makeEngine(G);
+      /** Réponses de la partie (ordre de jeu) → bits dans l'espace du pool complet. */
+      G.toPool = (bits) => { const out = new Uint8Array(D.n); order.forEach((pi, k) => { out[pi] = bits[k] ? 1 : 0; }); return out; };
+      return G;
+    }
+    return {
+      get(seed) {
+        seed = seed >>> 0;
+        if (!cache.has(seed)) { if (cache.size > 64) cache.clear(); cache.set(seed, build(seed)); }
+        return cache.get(seed);
+      },
+      fresh() { return Game.get(newSeed()); },
+      isSeed: (v) => Number.isInteger(v) && v >= 0 && v <= 0xffffffff
+    };
   })();
 
   /* ------------------------------------------------------------------ *
    * Engine : portes (gates), questions éligibles, progression
    * Réponses = tableau de longueur n : 1 = OUI, 0 = NON, -1 = pas (encore) répondu
    * ------------------------------------------------------------------ */
-  const Engine = {
-    blank() { return new Int8Array(D.n).fill(-1); },
+  function makeEngine(X) { const E = {
+    blank() { return new Int8Array(X.n).fill(-1); },
     /** Une question est posée si toute sa chaîne de parents a reçu OUI. */
     eligible(i, ans) {
-      let g = D.gateIdx[i], guard = 0;
-      while (g >= 0 && guard++ < 50) { if (ans[g] !== 1) return false; g = D.gateIdx[g]; }
+      let g = X.gateIdx[i], guard = 0;
+      while (g >= 0 && guard++ < 50) { if (ans[g] !== 1) return false; g = X.gateIdx[g]; }
       return true;
     },
     /** Peut-elle encore être posée ? (parents à OUI ou pas encore répondus) */
     possible(i, ans) {
-      let g = D.gateIdx[i], guard = 0;
-      while (g >= 0 && guard++ < 50) { if (ans[g] === 0) return false; g = D.gateIdx[g]; }
+      let g = X.gateIdx[i], guard = 0;
+      while (g >= 0 && guard++ < 50) { if (ans[g] === 0) return false; g = X.gateIdx[g]; }
       return true;
     },
     /** Le parent le plus haut auquel on n'a pas dit OUI (pour « tu as dit non à … »). */
     blocker(i, ans) {
-      let g = D.gateIdx[i], found = -1, guard = 0;
-      while (g >= 0 && guard++ < 50) { if (ans[g] !== 1) found = g; g = D.gateIdx[g]; }
+      let g = X.gateIdx[i], found = -1, guard = 0;
+      while (g >= 0 && guard++ < 50) { if (ans[g] !== 1) found = g; g = X.gateIdx[g]; }
       return found;
     },
-    next(from, ans) { for (let i = Math.max(0, from); i < D.n; i++) if (Engine.eligible(i, ans)) return i; return -1; },
-    remaining(from, ans) { let c = 0; for (let i = Math.max(0, from); i < D.n; i++) if (ans[i] === -1 && Engine.possible(i, ans)) c++; return c; },
+    next(from, ans) { for (let i = Math.max(0, from); i < X.n; i++) if (E.eligible(i, ans)) return i; return -1; },
+    remaining(from, ans) { let c = 0; for (let i = Math.max(0, from); i < X.n; i++) if (ans[i] === -1 && E.possible(i, ans)) c++; return c; },
     /** Normalise : non-répondu → 0, et un OUI dont la porte est fermée → 0. */
     finalize(ans) {
-      const out = new Uint8Array(D.n);
-      for (let i = 0; i < D.n; i++) out[i] = ans[i] === 1 && Engine.eligible(i, out) ? 1 : 0;
+      const out = new Uint8Array(X.n);
+      for (let i = 0; i < X.n; i++) out[i] = ans[i] === 1 && E.eligible(i, out) ? 1 : 0;
       return out;
     }
-  };
+  }; return E; }
 
   /* ------------------------------------------------------------------ *
    * Score : pureté, impureté par catégorie, palier, archétype, badges
    * ------------------------------------------------------------------ */
   const Score = {
-    fromBits(name, bits) {
-      let yes = 0;
-      for (let i = 0; i < D.n; i++) yes += bits[i] ? 1 : 0;
-      const catImp = D.byCat.map((list) => (list.length ? (100 * list.reduce((a, i) => a + (bits[i] ? 1 : 0), 0)) / list.length : 0));
-      return { name, kind: 'full', bits, yes, purity: (100 * (D.n - yes)) / D.n, catImp };
+    /** bits et asked sont dans l'espace du pool complet ; seules les questions posées comptent. */
+    fromBits(name, bits, asked, seed) {
+      let yes = 0, n = 0;
+      for (let i = 0; i < D.n; i++) if (asked[i]) { n++; yes += bits[i] ? 1 : 0; }
+      const catImp = D.byCat.map((list) => {
+        let a = 0, y = 0;
+        list.forEach((i) => { if (asked[i]) { a++; y += bits[i] ? 1 : 0; } });
+        return a ? (100 * y) / a : 0;
+      });
+      return { name, kind: 'full', bits, asked, seed, n, yes, purity: n ? (100 * (n - yes)) / n : 100, catImp };
     },
     tier(p) {
       for (const t of D.tiers) if (p >= t.min) return t;
@@ -265,13 +347,17 @@
       }
       return A[0] || { emoji: '🎲', name: 'Inclassable', desc: 'Même les données ne savent pas quoi penser de vous.' };
     },
-    /** Badges : yes (toutes les ids à OUI ; rule.mode:"any" = au moins une), catMin, catMax. */
+    /** Badges : yes (toutes les ids posées à OUI ; rule.mode:"any" = au moins une), catMin, catMax. */
     badges(p) {
       return D.badges.filter((b) => {
         const r = b.rule;
         if (r.type === 'yes') {
           if (!p.bits || !Array.isArray(r.ids) || !r.ids.length) return false;
-          const vals = r.ids.map((id) => (D.qIdx.has(id) ? p.bits[D.qIdx.get(id)] === 1 : false));
+          // Les questions étant tirées au sort, on ne juge que celles qui ont été posées
+          // (il en faut au moins la moitié pour décrocher le badge).
+          const ids = r.ids.filter((id) => D.qIdx.has(id) && p.asked[D.qIdx.get(id)]);
+          if (ids.length < Math.ceil(r.ids.length / 2)) return false;
+          const vals = ids.map((id) => p.bits[D.qIdx.get(id)] === 1);
           return r.mode === 'any' ? vals.some(Boolean) : vals.every(Boolean);
         }
         const ci = D.catIdx.get(r.cat);
@@ -285,7 +371,7 @@
 
   /* ------------------------------------------------------------------ *
    * Codec : codes de résultat sans serveur (base64url)
-   *  #r= complet : [1][ver data][len pseudo][pseudo UTF-8 ≤48][bits réponses][checksum]
+   *  #r= complet : [1][ver data][len pseudo][pseudo UTF-8 ≤48][graine 4 octets][bits réponses, ordre de la partie][checksum]
    *  #p= discret : [2][ver data][len pseudo][pseudo][pureté×10 (2 octets)][impureté/cat (1 octet chacune)][checksum]
    * ------------------------------------------------------------------ */
   const Codec = (function () {
@@ -314,12 +400,15 @@
     }
     function finish(arr) { const out = new Uint8Array(arr.length + 1); out.set(arr); out[arr.length] = checksum(out, arr.length); return b64enc(out); }
 
-    function encodeFull(name, bits) {
+    /** bits : espace du pool complet. */
+    function encodeFull(name, seed, bits) {
+      const G = Game.get(seed);
       const nb = nameBytes(name);
-      const nBytes = Math.ceil(D.n / 8);
-      const arr = new Uint8Array(3 + nb.length + nBytes);
+      const arr = new Uint8Array(3 + nb.length + 4 + Math.ceil(G.n / 8));
       arr[0] = 1; arr[1] = D.version & 0xff; arr[2] = nb.length; arr.set(nb, 3);
-      for (let i = 0; i < D.n; i++) if (bits[i]) arr[3 + nb.length + (i >> 3)] |= 0x80 >> (i & 7);
+      let o = 3 + nb.length;
+      arr[o++] = (G.seed >>> 24) & 0xff; arr[o++] = (G.seed >>> 16) & 0xff; arr[o++] = (G.seed >>> 8) & 0xff; arr[o++] = G.seed & 0xff;
+      G.order.forEach((pi, k) => { if (bits[pi]) arr[o + (k >> 3)] |= 0x80 >> (k & 7); });
       return finish(arr);
     }
     function encodeScore(name, purity, catImp) {
@@ -363,12 +452,13 @@
       catch (e) { return { ok: false, error: ERR.broken }; }
       let o = 3 + nl;
       if (b[0] === 1) {
-        if (b.length !== o + Math.ceil(D.n / 8) + 1) return { ok: false, error: ERR.version };
-        const raw = new Int8Array(D.n);
-        for (let i = 0; i < D.n; i++) raw[i] = b[o + (i >> 3)] & (0x80 >> (i & 7)) ? 1 : 0;
-        const bits = Engine.finalize(raw);
-        const p = Score.fromBits(name, bits);
-        p.code = encodeFull(name, bits);
+        if (b.length !== o + 4 + Math.ceil(D.gameN / 8) + 1) return { ok: false, error: ERR.version };
+        const G = Game.get(((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0); o += 4;
+        const raw = new Int8Array(G.n);
+        for (let k = 0; k < G.n; k++) raw[k] = b[o + (k >> 3)] & (0x80 >> (k & 7)) ? 1 : 0;
+        const bits = G.toPool(G.E.finalize(raw));
+        const p = Score.fromBits(name, bits, G.asked, G.seed);
+        p.code = encodeFull(name, G.seed, bits);
         return { ok: true, profile: p };
       }
       if (b.length !== o + 2 + D.cats.length + 1) return { ok: false, error: ERR.version };
@@ -397,14 +487,15 @@
       r.profile.me = true;
       return r.profile;
     },
-    setMe(bits, name) {
-      const code = Codec.encodeFull(name, bits);
+    /** bits : espace du pool complet. */
+    setMe(seed, bits, name) {
+      const code = Codec.encodeFull(name, seed, bits);
       Store.set('me', code);
       return Profiles.me();
     },
     renameMe(name) {
       const me = Profiles.me();
-      if (me && me.kind === 'full' && name) Store.set('me', Codec.encodeFull(name, me.bits));
+      if (me && me.kind === 'full' && name) Store.set('me', Codec.encodeFull(name, me.seed, me.bits));
     },
     friendCodes() { const l = Store.get('band', []); return Array.isArray(l) ? l.filter((c) => typeof c === 'string') : []; },
     friends() {
@@ -689,14 +780,14 @@
   /* ------------------------------------------------------------------ *
    * Carte question (partagée solo / live) + swipe
    * ------------------------------------------------------------------ */
-  function questionCard(i, extra) {
-    const q = D.qs[i], c = D.cats[q.c];
+  function questionCard(G, i, extra) {
+    const q = G.qs[i], c = D.cats[q.c];
     return h('article', { class: 'qcard enter', 'aria-labelledby': 'qtext-' + i },
       h('span', { class: 'stamp yes', 'aria-hidden': 'true' }, 'OUI'),
       h('span', { class: 'stamp no', 'aria-hidden': 'true' }, 'NON'),
       h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
         h('span', { class: 'chip' }, h('span', { class: 'em', 'aria-hidden': 'true' }, c.emoji), c.label),
-        D.gateIdx[i] >= 0 ? h('span', { class: 'chip', style: 'border-color:rgba(220,255,58,.5);color:var(--acid);font-size:12.5px' }, '🔓 Débloquée') : null),
+        G.gateIdx[i] >= 0 ? h('span', { class: 'chip', style: 'border-color:rgba(220,255,58,.5);color:var(--acid);font-size:12.5px' }, '🔓 Débloquée') : null),
       h('p', { class: 'qtext', id: 'qtext-' + i }, q.q),
       extra || h('div', { class: 'qhint', 'aria-hidden': 'true' }, h('span', null, '← Non'), h('span', null, 'Oui →')));
   }
@@ -757,25 +848,30 @@
    * Quiz solo
    * ------------------------------------------------------------------ */
   const Quiz = (function () {
-    let hist = []; // [[index, 0|1], …] dans l'ordre où les questions ont été posées
+    let hist = []; // [[index dans la partie, 0|1], …] dans l'ordre où les questions ont été posées
+    let G = null;  // partie en cours (questions tirées au sort)
     let busy = false;
-    function answers() { const a = Engine.blank(); hist.forEach(([i, v]) => { a[i] = v; }); return a; }
-    function cur() { const last = hist.length ? hist[hist.length - 1][0] : -1; return Engine.next(last + 1, answers()); }
-    function save() { Store.set('progress', { v: D.version, n: D.n, h: hist.map(([i, v]) => [D.qs[i].id, v]) }); }
+    function game() { if (!G) G = Game.fresh(); return G; }
+    function answers() { const a = game().E.blank(); hist.forEach(([i, v]) => { a[i] = v; }); return a; }
+    function cur() { const last = hist.length ? hist[hist.length - 1][0] : -1; return game().E.next(last + 1, answers()); }
+    function save() { Store.set('progress', { v: D.version, seed: game().seed, h: hist.map(([i, v]) => [G.qs[i].id, v]) }); }
     /** Recharge en rejouant la séquence (ignore tout ce qui ne colle plus aux données). */
     function load() {
       hist = [];
       const p = Store.get('progress', null);
-      if (!p || p.v !== D.version || !Array.isArray(p.h)) return;
+      if (!p || p.v !== D.version || !Game.isSeed(p.seed) || !Array.isArray(p.h)) { if (!G) G = Game.fresh(); return; }
+      G = Game.get(p.seed);
+      const pos = new Map(G.qs.map((q, k) => [q.id, k]));
       for (const e of p.h) {
-        if (!Array.isArray(e) || !D.qIdx.has(e[0])) break;
-        const i = D.qIdx.get(e[0]);
+        if (!Array.isArray(e) || !pos.has(e[0])) break;
+        const i = pos.get(e[0]);
         if (i !== cur()) break;
         hist.push([i, e[1] ? 1 : 0]);
       }
     }
     function hasProgress() { load(); return hist.length > 0 && cur() !== -1; }
-    function reset() { hist = []; Store.del('progress'); }
+    /** Nouvelle partie : nouveau tirage de questions. */
+    function reset() { hist = []; G = Game.fresh(); Store.del('progress'); }
 
     function renderCard(mode) {
       const stage = $('#stage');
@@ -783,13 +879,13 @@
       if (i === -1) { finish(); return; }
       $$('.qcard', stage).forEach((c) => { if (!c.dataset.locked) c.remove(); });
       if (!$('.ghost-card', stage)) stage.appendChild(h('div', { class: 'ghost-card', 'aria-hidden': 'true' }));
-      const card = questionCard(i);
+      const card = questionCard(G, i);
       if (mode === 'back') card.classList.replace('enter', 'back-in');
       stage.appendChild(card);
       attachSwipe(card, (yes) => answer(yes, true));
       // Méta + progression
       const a = answers();
-      const done = hist.length, left = Engine.remaining(i, a);
+      const done = hist.length, left = G.E.remaining(i, a);
       const pct = Math.round((100 * done) / (done + left));
       const bar = $('#quizProgress');
       bar.firstElementChild.style.width = pct + '%';
@@ -797,9 +893,9 @@
       $('#quizCount').textContent = 'Question ' + (done + 1);
       $('#quizLeft').textContent = left > 1 ? 'encore ' + (left - 1) + ' max' : 'dernière !';
       const yes = hist.reduce((s2, e) => s2 + e[1], 0);
-      $('#quizPurity').textContent = done ? 'Pureté provisoire ' + fmtPct((100 * (D.n - yes)) / D.n, 0) : '';
+      $('#quizPurity').textContent = done ? 'Pureté provisoire ' + fmtPct((100 * (G.n - yes)) / G.n, 0) : '';
       $('#quizBack').disabled = done === 0;
-      announce('Question ' + (done + 1) + ', ' + D.cats[D.qs[i].c].label + ' : ' + D.qs[i].q);
+      announce('Question ' + (done + 1) + ', ' + D.cats[G.qs[i].c].label + ' : ' + G.qs[i].q);
     }
     function answer(yes, fromSwipe) {
       if (busy || current !== 'quiz') return;
@@ -812,7 +908,7 @@
       Sound.play(yes ? 'yes' : 'no');
       const btn = $(yes ? '#yesBtn' : '#noBtn');
       btn.classList.add('pressed'); setTimeout(() => btn.classList.remove('pressed'), 140);
-      if (yes && D.qs[i].quip) showQuip(D.qs[i].quip);
+      if (yes && G.qs[i].quip) showQuip(G.qs[i].quip);
       flyOut($('#stage .qcard:not([data-locked])'), yes);
       if (reduceMotion()) { busy = false; renderCard(); return; }
       setTimeout(() => { busy = false; renderCard(); }, fromSwipe ? 120 : 170);
@@ -824,8 +920,7 @@
       renderCard('back');
     }
     function finish() {
-      const bits = Engine.finalize(answers());
-      Profiles.setMe(bits, Home.name() || 'Anonyme');
+      Profiles.setMe(G.seed, G.toPool(G.E.finalize(answers())), Home.name() || 'Anonyme');
       reset();
       Result.fresh = true;
       go('#/resultat');
@@ -846,9 +941,9 @@
       else if (k === 'backspace') { e.preventDefault(); back(); }
     }
     /** Depuis le live : reprendre en solo là où la room s'est arrêtée. */
-    function fromAnswers(ans, upTo) {
-      hist = [];
-      for (let i = 0; i < Math.min(upTo, D.n); i++) if (Engine.eligible(i, answers())) hist.push([i, ans[i] === 1 ? 1 : 0]);
+    function fromAnswers(game, ans, upTo) {
+      hist = []; G = game;
+      for (let i = 0; i < Math.min(upTo, G.n); i++) if (G.E.eligible(i, answers())) hist.push([i, ans[i] === 1 ? 1 : 0]);
       save();
     }
     return { init, enter, key, reset, hasProgress, savedCount: () => hist.length, fromAnswers, _answer: answer, _back: back, _hist: () => hist.slice() };
@@ -1015,12 +1110,18 @@
    * ------------------------------------------------------------------ */
   const Band = (function () {
     const COLORS = ['#ff2fb9', '#22e8ff', '#dcff3a', '#a173ff'];
-    /** Similarité 0-100 : Jaccard sur les OUI si les deux profils sont complets, sinon distance des catégories. */
+    /** Similarité 0-100 : Jaccard sur les OUI aux questions posées aux deux (profils complets),
+     *  sinon (ou s'ils ont trop peu de questions en commun) distance des catégories. */
     function similarity(a, b) {
       if (a.kind === 'full' && b.kind === 'full') {
-        let inter = 0, uni = 0;
-        for (let i = 0; i < D.n; i++) { if (a.bits[i] || b.bits[i]) uni++; if (a.bits[i] && b.bits[i]) inter++; }
-        return uni ? (100 * inter) / uni : 100;
+        let inter = 0, uni = 0, common = 0;
+        for (let i = 0; i < D.n; i++) {
+          if (!a.asked[i] || !b.asked[i]) continue;
+          common++;
+          if (a.bits[i] || b.bits[i]) uni++;
+          if (a.bits[i] && b.bits[i]) inter++;
+        }
+        if (common >= 20) return uni ? (100 * inter) / uni : 100;
       }
       const diff = a.catImp.reduce((s2, v, i) => s2 + Math.abs(v - b.catImp[i]), 0) / a.catImp.length;
       return 100 - diff;
@@ -1055,8 +1156,11 @@
         out.push(h('div', { class: 'stat', style: 'animation-delay:.16s' }, h('div', { class: 'k' }, '🤝 Oui en commun'),
           h('ul', null, prs.slice(0, 5).map((p) => h('li', null, who(p.a) + ' & ' + who(p.b) + ' : ' + plural(p.c, 'oui', 'oui') + ' en commun')))));
         // Le/la seul·e à avoir…
+        // (uniquement les questions posées à au moins deux profils : chaque partie a son propre tirage)
+        const askedBy = (k) => full.filter((p) => p.asked[k]).length;
         const solo = [];
         for (let k = 0; k < D.n; k++) {
+          if (askedBy(k) < 2) continue;
           const ys = full.filter((p) => p.bits[k]);
           if (ys.length === 1) solo.push({ k, p: ys[0] });
         }
@@ -1067,9 +1171,9 @@
         }
         // Personne n'a osé…
         const none = [];
-        for (let k = 0; k < D.n; k++) if (!full.some((p) => p.bits[k])) none.push(k);
+        for (let k = 0; k < D.n; k++) if (askedBy(k) >= 2 && !full.some((p) => p.bits[k])) none.push(k);
         if (none.length) {
-          const picked = pickOrder(none, (k) => (full.some((p) => Engine.eligible(k, p.bits)) ? 3 : 0) + D.depth[k]).slice(0, 3);
+          const picked = pickOrder(none, (k) => (full.some((p) => p.asked[k] && PoolE.eligible(k, p.bits)) ? 3 : 0) + D.depth[k]).slice(0, 3);
           out.push(h('div', { class: 'stat', style: 'animation-delay:.32s' }, h('div', { class: 'k' }, '🙈 Personne n\'a osé…'),
             h('ul', null, picked.map((k) => h('li', null, D.qs[k].q)))));
         }
@@ -1217,7 +1321,7 @@
     let S = null;      // état de session
     let lastKey = '';  // pour ne reconstruire la vue que si nécessaire
     const isPid = (v) => typeof v === 'string' && /^[a-z0-9]{6,16}$/.test(v);
-    const isIdx = (v) => Number.isInteger(v) && v >= 0 && v < D.n;
+    const isIdx = (v) => Number.isInteger(v) && v >= 0 && v < D.gameN;
     const isCode = (v) => typeof v === 'string' && v.length === 5 && [...v].every((ch) => ALPHA.includes(ch));
     const myPid = () => { let p = Session.get('pid', null); if (!isPid(p)) { p = randId(10); Session.set('pid', p); } return p; };
 
@@ -1247,13 +1351,13 @@
       const mode = m.mode === 'names' ? 'names' : 'anon';
       switch (t) {
         case 'welcome': {
-          if (!isPid(m.pid) || !['lobby', 'question', 'reveal', 'end'].includes(m.phase)) return null;
-          if (!(m.idx === -1 || isIdx(m.idx)) || !Number.isInteger(m.num) || m.num < 0 || m.num > D.n) return null;
-          if (!Array.isArray(m.yes) || m.yes.length > D.n || !m.yes.every(isIdx)) return null;
-          return { type: t, pid: m.pid, mode, phase: m.phase, idx: m.idx, num: m.num, yes: m.yes, cur: m.cur === 1 ? 1 : m.cur === 0 ? 0 : -1 };
+          if (!isPid(m.pid) || !Game.isSeed(m.seed) || !['lobby', 'question', 'reveal', 'end'].includes(m.phase)) return null;
+          if (!(m.idx === -1 || isIdx(m.idx)) || !Number.isInteger(m.num) || m.num < 0 || m.num > D.gameN) return null;
+          if (!Array.isArray(m.yes) || m.yes.length > D.gameN || !m.yes.every(isIdx)) return null;
+          return { type: t, pid: m.pid, seed: m.seed, mode, phase: m.phase, idx: m.idx, num: m.num, yes: m.yes, cur: m.cur === 1 ? 1 : m.cur === 0 ? 0 : -1 };
         }
         case 'lobby': { const pl = vPlayers(m.players); return pl ? { type: t, players: pl, mode } : null; }
-        case 'q': return isIdx(m.idx) && Number.isInteger(m.num) && m.num >= 1 && m.num <= D.n ? { type: t, idx: m.idx, num: m.num } : null;
+        case 'q': return isIdx(m.idx) && Number.isInteger(m.num) && m.num >= 1 && m.num <= D.gameN ? { type: t, idx: m.idx, num: m.num } : null;
         case 'status': return isIdx(m.idx) && Array.isArray(m.done) && m.done.length <= 40 && m.done.every(isPid) ? { type: t, idx: m.idx, done: m.done } : null;
         case 'reveal': {
           const ints = ['yes', 'total', 'skipped'].every((k) => Number.isInteger(m[k]) && m[k] >= 0 && m[k] <= 40);
@@ -1316,9 +1420,10 @@
     }
 
     /* ---------- Hôte ---------- */
-    function hostPlayer(pid, name, isHost) { return { pid, name, host: !!isHost, on: true, ans: Engine.blank(), conn: null, lastSeen: Date.now(), lastReact: 0, msgCount: 0, msgWin: 0 }; }
+    function hostPlayer(pid, name, isHost) { return { pid, name, host: !!isHost, on: true, ans: S.game.E.blank(), conn: null, lastSeen: Date.now(), lastReact: 0, msgCount: 0, msgWin: 0 }; }
     async function createRoom(name) {
-      S = { role: 'host', phase: 'connecting', name, pid: myPid(), mode: 'anon', idx: -1, num: 0, players: new Map(), reveal: null, results: [], myAns: Engine.blank(), peer: null, code: '' };
+      const game = Game.fresh(); // nouveau tirage de questions pour chaque room
+      S = { role: 'host', phase: 'connecting', name, pid: myPid(), game, mode: 'anon', idx: -1, num: 0, players: new Map(), reveal: null, results: [], myAns: game.E.blank(), peer: null, code: '' };
       S.players.set(S.pid, hostPlayer(S.pid, name, true));
       S.myAns = S.players.get(S.pid).ans; // l'hôte joue : ses réponses = son entrée joueur
       render();
@@ -1372,9 +1477,9 @@
         if (p.conn && p.conn !== conn) { try { p.conn.close(); } catch (e) { /* */ } }
         p.conn = conn; p.on = true; p.name = m.name; p.lastSeen = now; conn._pid = m.pid;
         const yes = []; p.ans.forEach((v, i) => { if (v === 1) yes.push(i); });
-        Transport.send(conn, { type: 'welcome', pid: p.pid, mode: S.mode, phase: S.phase === 'connecting' ? 'lobby' : S.phase, idx: S.idx, num: S.num, yes, cur: S.idx >= 0 ? p.ans[S.idx] : -1 });
+        Transport.send(conn, { type: 'welcome', pid: p.pid, seed: S.game.seed, mode: S.mode, phase: S.phase === 'connecting' ? 'lobby' : S.phase, idx: S.idx, num: S.num, yes, cur: S.idx >= 0 ? p.ans[S.idx] : -1 });
         // si on arrive en pleine question et que la porte est fermée pour lui : NON auto
-        if (S.phase === 'question' && S.idx >= 0 && p.ans[S.idx] === -1 && !Engine.eligible(S.idx, p.ans)) p.ans[S.idx] = 0;
+        if (S.phase === 'question' && S.idx >= 0 && p.ans[S.idx] === -1 && !S.game.E.eligible(S.idx, p.ans)) p.ans[S.idx] = 0;
         if (S.phase === 'reveal' && S.reveal) Transport.send(conn, Object.assign({ type: 'reveal' }, S.reveal));
         if (S.phase === 'end') Transport.send(conn, resultsMsg());
         hostBroadcast(lobbyMsg());
@@ -1413,7 +1518,7 @@
     function hostRecord(p, idx, yes, noRender) {
       if (S.phase !== 'question' || idx !== S.idx) return;
       // l'hôte fait autorité sur les portes
-      p.ans[idx] = yes && Engine.eligible(idx, p.ans) ? 1 : 0;
+      p.ans[idx] = yes && S.game.E.eligible(idx, p.ans) ? 1 : 0;
       hostBroadcast({ type: 'status', idx, done: [...S.players.values()].filter((x) => x.ans[idx] !== -1).map((x) => x.pid) });
       hostBroadcast(lobbyMsg());
       if (!noRender) render();
@@ -1436,14 +1541,14 @@
     function hostAdvance() {
       const list = [...S.players.values()];
       let i = S.idx + 1;
-      for (; i < D.n; i++) {
+      for (; i < D.gameN; i++) {
         const present = list.filter((p) => p.on);
-        if (present.some((p) => Engine.eligible(i, p.ans))) break;
+        if (present.some((p) => S.game.E.eligible(i, p.ans))) break;
         list.forEach((p) => { p.ans[i] = 0; }); // tout le monde exclu → NON automatique
       }
-      if (i >= D.n) { hostEnd(); return; }
+      if (i >= D.gameN) { hostEnd(); return; }
       S.idx = i; S.num++; S.phase = 'question'; S.reveal = null;
-      list.forEach((p) => { if (!Engine.eligible(i, p.ans)) p.ans[i] = 0; });
+      list.forEach((p) => { if (!S.game.E.eligible(i, p.ans)) p.ans[i] = 0; });
       hostBroadcast({ type: 'q', idx: i, num: S.num });
       hostBroadcast(lobbyMsg());
       onQuestion(i);
@@ -1457,14 +1562,14 @@
       list.forEach((p) => { if (p.ans[idx] === -1) p.ans[idx] = 0; }); // absents / pas répondu → NON
       const counted = list.filter((p) => p.on || p.ans[idx] === 1);
       const yesP = counted.filter((p) => p.ans[idx] === 1);
-      const skipped = counted.filter((p) => !Engine.eligible(idx, p.ans)).length;
+      const skipped = counted.filter((p) => !S.game.E.eligible(idx, p.ans)).length;
       S.reveal = { idx, yes: yesP.length, total: counted.length, skipped, names: S.mode === 'names' ? yesP.map((p) => p.name) : null };
       S.phase = 'reveal';
       hostBroadcast(Object.assign({ type: 'reveal' }, S.reveal));
       onReveal();
     }
     function resultsMsg() {
-      return { type: 'results', list: [...S.players.values()].map((p) => ({ pid: p.pid, code: Codec.encodeFull(p.name, Engine.finalize(p.ans)) })) };
+      return { type: 'results', list: [...S.players.values()].map((p) => ({ pid: p.pid, code: Codec.encodeFull(p.name, S.game.seed, S.game.toPool(S.game.E.finalize(p.ans))) })) };
     }
     function hostEnd() {
       S.phase = 'end'; S.idx = Math.max(S.idx, 0);
@@ -1483,9 +1588,11 @@
       if (S && S.role === 'guest' && S.code === code && S.phase !== 'error' && S.phase !== 'closed') { render(true); return; }
       leave(true);
       const saved = Session.get('guest', null);
-      const myAns = Engine.blank();
-      if (saved && saved.code === code && typeof saved.ans === 'string' && saved.ans.length === D.n) for (let i = 0; i < D.n; i++) myAns[i] = saved.ans[i] === '1' ? 1 : saved.ans[i] === '0' ? 0 : -1;
-      S = { role: 'guest', phase: 'connecting', code, name, pid: myPid(), mode: 'anon', idx: -1, num: 0, players: [], done: [], reveal: null, results: [], myAns, peer: null, conn: null, retries: 0, lastHost: Date.now() };
+      const myAns = new Int8Array(D.gameN).fill(-1);
+      // la partie (graine) est fixée par l'hôte dans « welcome » ; on reprend celle sauvegardée en attendant
+      const resume = saved && saved.code === code && Game.isSeed(saved.seed) && typeof saved.ans === 'string' && saved.ans.length === D.gameN;
+      if (resume) for (let i = 0; i < D.gameN; i++) myAns[i] = saved.ans[i] === '1' ? 1 : saved.ans[i] === '0' ? 0 : -1;
+      S = { role: 'guest', phase: 'connecting', code, name, pid: myPid(), game: resume ? Game.get(saved.seed) : null, mode: 'anon', idx: -1, num: 0, players: [], done: [], reveal: null, results: [], myAns, peer: null, conn: null, retries: 0, lastHost: Date.now() };
       saveGuest();
       render();
       try {
@@ -1506,7 +1613,7 @@
       conn.on('close', () => { if (S && S.conn === conn) guestLost(); });
       Transport.send(conn, { type: 'hello', pid: S.pid, name: S.name, v: D.version });
     }
-    function saveGuest() { if (S && S.role === 'guest') Session.set('guest', { code: S.code, name: S.name, ans: Array.from(S.myAns, (v) => (v === 1 ? '1' : v === 0 ? '0' : '-')).join('') }); }
+    function saveGuest() { if (S && S.role === 'guest') Session.set('guest', { code: S.code, name: S.name, seed: S.game ? S.game.seed : null, ans: Array.from(S.myAns, (v) => (v === 1 ? '1' : v === 0 ? '0' : '-')).join('') }); }
     function guestSend(msg) { Transport.send(S && S.conn, msg); }
     function guestTick() {
       if (!S || S.role !== 'guest') return;
@@ -1530,9 +1637,11 @@
       const m = validate(raw, true);
       if (!m) return;
       S.lastHost = Date.now();
+      if (!S.game && ['q', 'status', 'reveal', 'end', 'results'].includes(m.type)) return; // pas encore reçu « welcome »
       switch (m.type) {
         case 'ping': guestSend({ type: 'pong' }); break;
         case 'welcome': {
+          if (!S.game || S.game.seed !== m.seed) { S.game = Game.get(m.seed); S.myAns = S.game.E.blank(); }
           S.mode = m.mode; S.num = m.num; S.idx = m.idx;
           m.yes.forEach((i) => { S.myAns[i] = 1; });
           // réponse envoyée pendant une coupure ? on la renvoie
@@ -1591,29 +1700,28 @@
     }
     function answerSelf(yes) {
       if (!S || S.phase !== 'question' || S.myAns[S.idx] !== -1) return;
-      if (!Engine.eligible(S.idx, S.myAns)) return;
+      if (!S.game.E.eligible(S.idx, S.myAns)) return;
       buzz(yes ? 18 : 10); Sound.play(yes ? 'yes' : 'no');
-      if (yes && D.qs[S.idx].quip) showQuip(D.qs[S.idx].quip);
+      if (yes && S.game.qs[S.idx].quip) showQuip(S.game.qs[S.idx].quip);
       flyOut($('#liveRoot .qcard:not([data-locked])'), yes);
       if (S.role === 'host') hostAnswerSelf(yes);
       else { S.myAns[S.idx] = yes ? 1 : 0; saveGuest(); guestSend({ type: 'answer', idx: S.idx, yes }); setTimeout(() => render(), reduceMotion() ? 0 : 260); }
     }
     function onQuestion(i, resumed) {
-      if (S.role === 'guest' && S.myAns[i] === -1 && !Engine.eligible(i, S.myAns)) {
+      if (S.role === 'guest' && S.myAns[i] === -1 && !S.game.E.eligible(i, S.myAns)) {
         S.myAns[i] = 0; S.autoSkip = true; saveGuest();
         guestSend({ type: 'answer', idx: i, yes: false, auto: true });
       } else if (S.role === 'host') {
-        S.autoSkip = !Engine.eligible(i, S.myAns);
+        S.autoSkip = !S.game.E.eligible(i, S.myAns);
         if (S.autoSkip) S.myAns[i] = 0;
-      } else S.autoSkip = S.myAns[i] === 0 && !Engine.eligible(i, S.myAns);
+      } else S.autoSkip = S.myAns[i] === 0 && !S.game.E.eligible(i, S.myAns);
       if (!resumed) Sound.play('pop');
       render();
-      if (current === 'live') announce('Question ' + S.num + ' : ' + D.qs[i].q);
+      if (current === 'live') announce('Question ' + S.num + ' : ' + S.game.qs[i].q);
     }
     function onReveal() { Sound.play('reveal'); buzz(20); render(); }
     function onEnd() {
-      const bits = Engine.finalize(S.myAns);
-      Profiles.setMe(bits, S.name);
+      Profiles.setMe(S.game.seed, S.game.toPool(S.game.E.finalize(S.myAns)), S.name);
       Session.del('guest');
       render();
       if (current === 'live') { FX.flash(); FX.confetti(140); Sound.play('win'); }
@@ -1721,7 +1829,7 @@
         frag.appendChild(h('div', { class: 'alert' }, h('b', null, closed ? 'L\'hôte a quitté la room (ou le réseau a lâché).' : 'Oups.'), closed ? 'Impossible de se reconnecter après plusieurs essais.' : S.error));
         frag.appendChild(h('div', { class: 'card stack', style: 'margin-top:14px' },
           h('p', { class: 'muted', style: 'margin:0' }, 'Plan B : jouez chacun en solo, puis échangez vos liens dans « Ma bande ». Même fun, zéro réseau.'),
-          hasAnswers && S.idx >= 0 ? h('button', { class: 'btn btn-acid', type: 'button', onclick: () => { Quiz.fromAnswers(S.myAns, S.idx + 1); leave(true); go('#/quiz'); } }, '⏩ Finir la partie en solo') : null,
+          hasAnswers && S.idx >= 0 && S.game ? h('button', { class: 'btn btn-acid', type: 'button', onclick: () => { Quiz.fromAnswers(S.game, S.myAns, S.idx + 1); leave(true); go('#/quiz'); } }, '⏩ Finir la partie en solo') : null,
           h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { leave(true); Quiz.reset(); go('#/quiz'); } }, '🎯 Jouer en solo'),
           h('button', { class: 'btn', type: 'button', onclick: () => { leave(true); go('#/bande'); } }, '👯 Ma bande (partage de codes)'),
           h('button', { class: 'btn btn-cyan', type: 'button', onclick: () => { const c = S.code, r = S.role, n = S.name; leave(true); if (r === 'guest' && c) joinRoom(c, n); else render(true); } }, '🔁 Réessayer')));
@@ -1778,8 +1886,8 @@
       const mine = S.myAns[i];
       frag.appendChild(header('Question ' + S.num, 'Live · ' + (S.mode === 'names' ? 'noms balancés' : 'anonyme')));
       const left = h('div', { class: 'live-q' });
-      if (mine === -1 && Engine.eligible(i, S.myAns)) {
-        const card = questionCard(i);
+      if (mine === -1 && S.game.E.eligible(i, S.myAns)) {
+        const card = questionCard(S.game, i);
         const stage = h('div', { class: 'stage', style: 'margin-top:0' }, card);
         attachSwipe(card, (yes) => answerSelf(yes));
         left.appendChild(stage);
@@ -1789,13 +1897,13 @@
       } else {
         const c = presentCount();
         let note;
-        if (S.autoSkip || (mine === 0 && !Engine.eligible(i, S.myAns))) {
-          const b = Engine.blocker(i, S.myAns);
-          note = h('div', { class: 'skipnote' }, '⏭️ Question passée — ' + (b >= 0 ? 'tu as dit non à « ' + D.qs[b].q + ' »' : 'elle ne te concerne pas') + '.');
+        if (S.autoSkip || (mine === 0 && !S.game.E.eligible(i, S.myAns))) {
+          const b = S.game.E.blocker(i, S.myAns);
+          note = h('div', { class: 'skipnote' }, '⏭️ Question passée — ' + (b >= 0 ? 'tu as dit non à « ' + S.game.qs[b].q + ' »' : 'elle ne te concerne pas') + '.');
         } else {
           note = h('div', { class: 'skipnote', style: 'color:' + (mine === 1 ? 'var(--mag)' : 'var(--cyan)') + ';border-color:currentColor' }, 'Tu as répondu ' + (mine === 1 ? 'OUI 😈' : 'NON 😇') + '. Les autres réfléchissent…');
         }
-        left.appendChild(h('div', { class: 'stage', style: 'margin-top:0' }, questionCard(i, note)));
+        left.appendChild(h('div', { class: 'stage', style: 'margin-top:0' }, questionCard(S.game, i, note)));
         left.appendChild(h('div', { class: 'waiting' }, h('span', { class: 'dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', { id: 'liveCount' }, c.done + ' / ' + c.on + ' ont répondu')));
       }
       const side = h('div', { class: 'card stack' },
@@ -1803,7 +1911,7 @@
         h('div', { id: 'livePlayers' }, playersView()), reactBar());
       if (S.role === 'host') {
         side.appendChild(h('button', { class: 'btn btn-acid', type: 'button', onclick: hostReveal }, '👀 Révéler maintenant'));
-        side.appendChild(h('button', { class: 'link-btn', type: 'button', onclick: () => { if (confirm('Terminer la partie maintenant ? Les questions restantes compteront NON.')) { for (let k = S.idx; k < D.n; k++) S.players.forEach((p) => { if (p.ans[k] === -1) p.ans[k] = 0; }); hostEnd(); } } }, 'Terminer la partie'));
+        side.appendChild(h('button', { class: 'link-btn', type: 'button', onclick: () => { if (confirm('Terminer la partie maintenant ? Les questions restantes compteront NON.')) { for (let k = S.idx; k < D.gameN; k++) S.players.forEach((p) => { if (p.ans[k] === -1) p.ans[k] = 0; }); hostEnd(); } } }, 'Terminer la partie'));
       } else side.appendChild(h('button', { class: 'link-btn', type: 'button', onclick: () => { if (confirm('Quitter la room ?')) leave(); } }, 'Quitter la room'));
       frag.appendChild(h('div', { class: 'live-grid' }, left, side));
       return frag;
@@ -1815,8 +1923,8 @@
       setTimeout(() => { gauge.style.width = (r.total ? (100 * r.yes) / r.total : 0) + '%'; }, 80);
       const mine = S.myAns[i];
       const main = h('div', { class: 'card center' },
-        h('span', { class: 'chip', style: 'margin:0 auto' }, h('span', { class: 'em', 'aria-hidden': 'true' }, D.cats[D.qs[i].c].emoji), D.cats[D.qs[i].c].label),
-        h('p', { class: 'qtext', style: 'font-size:clamp(18px,4.6vw,30px);margin:14px 0 0' }, D.qs[i].q),
+        h('span', { class: 'chip', style: 'margin:0 auto' }, h('span', { class: 'em', 'aria-hidden': 'true' }, D.cats[S.game.qs[i].c].emoji), D.cats[S.game.qs[i].c].label),
+        h('p', { class: 'qtext', style: 'font-size:clamp(18px,4.6vw,30px);margin:14px 0 0' }, S.game.qs[i].q),
         h('div', { role: 'status' }, h('div', { class: 'reveal-big glow-m' }, r.yes + '/' + r.total), h('p', { class: 'reveal-lbl' }, r.yes > 1 ? 'ont dit OUI' : r.yes === 1 ? 'a dit OUI' : 'n\'a dit OUI')),
         h('div', { class: 'gauge', role: 'img', 'aria-label': r.yes + ' oui sur ' + r.total }, gauge),
         r.names && r.names.length ? h('div', { class: 'names' }, r.names.map((n, k) => h('span', { style: 'animation-delay:' + (0.4 + k * 0.08) + 's' }, n))) : null,
@@ -1915,6 +2023,6 @@
     route();
   }
   // API minimale exposée (tests / console)
-  window.PurOuPas = { D, Engine, Score, Codec, Profiles, Quiz, Live, Band };
+  window.PurOuPas = { D, Game, Score, Codec, Profiles, Quiz, Live, Band };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

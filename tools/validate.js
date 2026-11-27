@@ -3,23 +3,28 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'questions.js'), '
 const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(src, ctx);
 const D = ctx.window.POP_DATA; const errs = []; const ok = (c, m) => { if (!c) errs.push(m); };
 const CATS = ['alcool','drogue','sexe','moralite','hygiene','adulte'];
-ok(D && D.version === 1, 'version');
+ok(D && D.version === 2, 'version');
 ok(D.categories.length === 6 && CATS.every(c => D.categories.some(x => x.id === c)), 'categories');
 const Q = D.questions, pos = {}, byId = {};
-ok(Q.length >= 95 && Q.length <= 115, 'total ' + Q.length);
+ok(Q.length >= 190 && Q.length <= 240, 'total ' + Q.length);
 Q.forEach((q, i) => {
   ok(!(q.id in pos), 'dup id ' + q.id); pos[q.id] = i; byId[q.id] = q;
   ok(CATS.includes(q.cat), 'bad cat ' + q.id);
   ok(typeof q.q === 'string' && q.q.trim().endsWith('?'), 'q text ' + q.id);
   ok(q.gate === null || typeof q.gate === 'string', 'gate type ' + q.id);
   if (q.gate !== null) ok(q.gate in pos && pos[q.gate] < i, 'gate not before ' + q.id);
+  if (q.gate !== null && byId[q.gate]) ok(byId[q.gate].cat === q.cat, 'gate other cat ' + q.id);
   if (q.quip !== undefined) ok(q.quip.length <= 75, 'quip long ' + q.id + ' (' + q.quip.length + ')');
 });
 const depth = id => { let d = 0, q = byId[id]; while (q && q.gate) { d++; q = byId[q.gate]; if (d > 5) break; } return d; };
 Q.forEach(q => ok(depth(q.id) <= 2, 'depth ' + q.id));
-const ungated = Q.filter(q => q.gate === null).length; ok(ungated >= 62, 'ungated ' + ungated);
+const ungated = Q.filter(q => q.gate === null).length; ok(ungated >= 124, 'ungated ' + ungated);
 const per = {}; CATS.forEach(c => per[c] = Q.filter(q => q.cat === c).length);
-CATS.forEach(c => ok(per[c] >= 10 && per[c] <= 25, 'cat count ' + c + ' ' + per[c]));
+CATS.forEach(c => ok(per[c] >= 20 && per[c] <= 50, 'cat count ' + c + ' ' + per[c]));
+// tirage par partie : quota par catégorie, toujours atteignable avec les seules questions sans porte
+const PG = D.perGame || {}; const perUngated = {}; CATS.forEach(c => perUngated[c] = Q.filter(q => q.cat === c && q.gate === null).length);
+CATS.forEach(c => { ok(Number.isInteger(PG[c]) && PG[c] >= 5, 'perGame ' + c); ok(PG[c] <= perUngated[c], 'perGame ' + c + ' > ungated ' + perUngated[c]); });
+const gameN = CATS.reduce((a, c) => a + (PG[c] | 0), 0); ok(gameN >= 95 && gameN <= 115, 'gameN ' + gameN);
 const quips = Q.filter(q => q.quip).length; ok(quips / Q.length >= 0.6, 'quips ' + quips);
 // longest same-category run
 let run = 1, maxRun = 1; for (let i = 1; i < Q.length; i++) { run = Q[i].cat === Q[i-1].cat ? run + 1 : 1; maxRun = Math.max(maxRun, run); }
@@ -47,5 +52,5 @@ const bids = new Set(); B.forEach(b => { ok(!bids.has(b.id), 'dup badge'); bids.
   else errs.push('badge type ' + b.id); });
 // JSON-compat of object body
 const body = src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1); try { JSON.parse(body); } catch (e) { errs.push('JSON: ' + e.message); }
-console.log({ total: Q.length, ungated, gated: Q.length - ungated, per, quips, quipPct: Math.round(100*quips/Q.length), maxRun, archetypes: A.length, badges: B.length });
+console.log({ total: Q.length, gameN, perGame: PG, ungated, gated: Q.length - ungated, per, quips, quipPct: Math.round(100*quips/Q.length), maxRun, archetypes: A.length, badges: B.length });
 if (errs.length) { console.log('ERRORS:\n' + errs.join('\n')); process.exit(1); } else console.log('ALL CHECKS PASSED');
