@@ -2,11 +2,11 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'questions.js'), 'utf8');
 const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(src, ctx);
 const D = ctx.window.POP_DATA; const errs = []; const ok = (c, m) => { if (!c) errs.push(m); };
-const CATS = ['alcool','drogue','sexe','moralite','hygiene','adulte'];
-ok(D && D.version === 2, 'version');
-ok(D.categories.length === 6 && CATS.every(c => D.categories.some(x => x.id === c)), 'categories');
+const CATS = ['alcool','drogue','sexe','moralite','hygiene','adulte','delinquance'];
+ok(D && D.version === 3, 'version');
+ok(D.categories.length === CATS.length && CATS.every(c => D.categories.some(x => x.id === c)), 'categories');
 const Q = D.questions, pos = {}, byId = {};
-ok(Q.length >= 190 && Q.length <= 240, 'total ' + Q.length);
+ok(Q.length >= 450 && Q.length <= 600, 'total ' + Q.length);
 Q.forEach((q, i) => {
   ok(!(q.id in pos), 'dup id ' + q.id); pos[q.id] = i; byId[q.id] = q;
   ok(CATS.includes(q.cat), 'bad cat ' + q.id);
@@ -18,9 +18,9 @@ Q.forEach((q, i) => {
 });
 const depth = id => { let d = 0, q = byId[id]; while (q && q.gate) { d++; q = byId[q.gate]; if (d > 5) break; } return d; };
 Q.forEach(q => ok(depth(q.id) <= 2, 'depth ' + q.id));
-const ungated = Q.filter(q => q.gate === null).length; ok(ungated >= 124, 'ungated ' + ungated);
+const ungated = Q.filter(q => q.gate === null).length; ok(ungated >= 300, 'ungated ' + ungated);
 const per = {}; CATS.forEach(c => per[c] = Q.filter(q => q.cat === c).length);
-CATS.forEach(c => ok(per[c] >= 20 && per[c] <= 50, 'cat count ' + c + ' ' + per[c]));
+CATS.forEach(c => ok(per[c] >= 40 && per[c] <= 110, 'cat count ' + c + ' ' + per[c]));
 // tirage par partie : quota par catégorie, toujours atteignable avec les seules questions sans porte
 const PG = D.perGame || {}; const perUngated = {}; CATS.forEach(c => perUngated[c] = Q.filter(q => q.cat === c && q.gate === null).length);
 CATS.forEach(c => { ok(Number.isInteger(PG[c]) && PG[c] >= 5, 'perGame ' + c); ok(PG[c] <= perUngated[c], 'perGame ' + c + ' > ungated ' + perUngated[c]); });
@@ -34,7 +34,7 @@ const T = D.tiers; ok(T.length === 6, 'tiers count');
 for (let i = 1; i < T.length; i++) ok(T[i].min < T[i-1].min, 'tiers order');
 ok(T[T.length-1].min === 0, 'last tier min 0'); T.forEach(t => ok(t.title && t.text, 'tier text'));
 // archetypes
-const A = D.archetypes; ok(A.length >= 8 && A.length <= 12, 'arch count ' + A.length);
+const A = D.archetypes; ok(A.length >= 8 && A.length <= 14, 'arch count ' + A.length);
 const aids = new Set(); A.forEach(a => { ok(!aids.has(a.id), 'dup arch'); aids.add(a.id); ok(a.name && a.emoji && a.desc, 'arch fields ' + a.id);
   const r = a.rule; ok(['pure','all','dominant','duo'].includes(r.type), 'arch rule ' + a.id);
   if (r.type === 'dominant') ok(CATS.includes(r.cat), 'arch cat ' + a.id);

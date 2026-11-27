@@ -1,12 +1,12 @@
 # Pur ou Pas 😇😈
 
-Test de pureté pour les 25-45 ans, à jouer en soirée, dans l'esprit du test Griffor : 113 questions oui/non par partie, tirées au hasard parmi 226 (alcool, drogue, sexe, moralité, hygiène, vie d'adulte), avec des questions-portes et un profil complet à la fin (score de pureté, archétype, radar, badges).
+Test de pureté pour les 25-45 ans, à jouer en soirée, dans l'esprit du test Griffor : 113 questions oui/non par partie, tirées au hasard parmi 526 (alcool, drogue, sexe, moralité, hygiène, vie d'adulte, délinquance), avec des questions-portes et un profil complet à la fin (score de pureté, archétype, radar, badges).
 
 **18+ uniquement.** Tout reste sur l'appareil du joueur : aucun serveur, aucun tracking.
 
 ## Fonctionnalités
 
-- **Tirage aléatoire** : chaque partie pioche 113 questions dans un pool de 226, avec toujours le même nombre par catégorie (alcool 17, drogue 17, sexe 25, moralité 22, hygiène 14, vie d'adulte 18). L'ordre est mélangé, avec une légère montée en intensité au fil de la partie. Une sous-question n'est tirée que si sa question-porte l'est aussi.
+- **Tirage aléatoire** : chaque partie pioche 113 questions dans un pool de 526, avec toujours le même nombre par catégorie (alcool 15, drogue 15, sexe 22, moralité 19, hygiène 12, vie d'adulte 15, délinquance 15). L'ordre est mélangé, avec une légère montée en intensité au fil de la partie. Une sous-question n'est tirée que si sa question-porte l'est aussi.
 - **Solo** : une question à la fois, swipe sur mobile, clavier (O / N, ← / →), bouton retour, partie sauvegardée.
 - **Questions-portes** : une sous-question n'est posée que si on a répondu OUI à la question parente. Sinon elle compte NON.
 - **Score** : pureté = % de NON sur les questions de la partie. Le détail par catégorie alimente le radar et l'archétype.
